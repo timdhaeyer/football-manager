@@ -4,6 +4,8 @@ A personal, offline-first iPhone PWA for the sideline of a U11 football match (V
 match timer with substitution reminder, score and scorers. No accounts, no backend: static files on
 GitHub Pages, data in IndexedDB on the phone.
 
+📖 **Guide for parents** (install and use, step by step): [English](docs/guide.md) · [Nederlands](docs/handleiding.md)
+
 ## Features (v1)
 
 - **Match timer**: 4 quarters of 15:00 (configurable), start / pause / resume / end quarter (two-tap confirm) /
@@ -43,8 +45,8 @@ js/platform/    browser adapters: IndexedDB store, alerts (beep/flash), wake loc
 js/ui/          views: selection, live, goal picker, settings
 js/vendor/      idb 8.0.4 (vendored, ISC)
 test/           node:test unit tests
-tools/          dev server, icon generator
-docs/           field-test protocol
+tools/          dev server, icon generator, guide screenshot generator
+docs/           parents' guide (EN + NL, screenshots in docs/guide-img/), field-test protocol
 ```
 
 No framework and no build step. Node 22+ is only needed for tests and the dev server.
@@ -61,6 +63,8 @@ npm run serve       # http://localhost:8080 (localhost is a secure context)
 - The service worker is disabled on `localhost` so caching doesn't get in the way; add `?sw=1` to test it.
 - If a `squad.json` exists in the project root it is loaded automatically on first start (local dev only).
 - The version (commit SHA, or `dev` locally) is shown at the bottom of _Settings_.
+- **Guide screenshots** (`docs/guide-img/`) after UI changes: `npm i --no-save playwright-core`, then
+  `node tools/guide-screenshots.mjs` (uses Microsoft Edge and a fake squad; the real `squad.json` is blocked).
 
 ## Squad file
 
