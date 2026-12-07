@@ -2,6 +2,7 @@
 import { PHASE } from '../core/timer.js';
 import { formatMs, formatShort } from '../core/format.js';
 import { goalList, isAway, lastGoal, scoreboard } from '../core/match.js';
+import { t } from '../core/i18n.js';
 import { wakeLockStatus } from '../platform/wakelock.js';
 import { $, el, twoStep } from './dom.js';
 
@@ -11,23 +12,22 @@ let renderedEvents = null;
 
 export function initLive(appRef) {
   app = appRef;
-  $('live-settings').addEventListener('click', () => app.show('settings'));
   $('btn-main').addEventListener('click', () => app.mainAction());
   $('btn-goal').addEventListener('click', () => app.openGoal());
   $('btn-opp-goal').addEventListener('click', () => app.recordGoal({ team: 'them' }, app.captureTime()));
   $('btn-undo').addEventListener('click', () => app.undoGoal());
   endButton = twoStep($('btn-end'), {
-    confirmLabel: 'Tap again',
+    confirmLabel: () => t('live.tapAgain'),
     onConfirm: () => app.timerAction('endQuarter'),
   });
 }
 
 const MAIN_LABEL = {
-  [PHASE.IDLE]: () => 'Start Q1',
-  [PHASE.RUNNING]: () => 'Pause',
-  [PHASE.PAUSED]: () => 'Resume',
-  [PHASE.BREAK]: (q) => `Start Q${q + 1}`,
-  [PHASE.FINISHED]: () => 'New match',
+  [PHASE.IDLE]: () => t('live.startQ', { q: 1 }),
+  [PHASE.RUNNING]: () => t('live.pause'),
+  [PHASE.PAUSED]: () => t('live.resume'),
+  [PHASE.BREAK]: (q) => t('live.startQ', { q: q + 1 }),
+  [PHASE.FINISHED]: () => t('live.newMatch'),
 };
 
 function setText(id, text) {
@@ -46,7 +46,7 @@ export function renderLive(d) {
   const q = Math.max(1, timer.quarter);
   const inPlay = d.phase === PHASE.RUNNING || d.phase === PHASE.PAUSED;
 
-  setText('live-quarter', `Q${q}/${config.quarterCount}`);
+  setText('live-quarter', t('live.quarter', { q, total: config.quarterCount }));
 
   // Clock: capped at the quarter length, overtime shown separately as "+m:ss".
   const clock = $('live-clock');
@@ -55,29 +55,30 @@ export function renderLive(d) {
   clock.classList.toggle('overtime-on', d.isOvertime);
   const ot = $('live-overtime');
   ot.hidden = !(d.overtimeMs > 0 && d.phase !== PHASE.IDLE);
-  if (!ot.hidden) setText('live-overtime', `+${formatShort(d.overtimeMs)} overtime`);
+  if (!ot.hidden) setText('live-overtime', t('live.overtime', { time: formatShort(d.overtimeMs) }));
 
   const status = $('live-status');
   let statusText = '';
-  if (d.phase === PHASE.IDLE) statusText = `Ready · ${config.quarterCount} × ${formatMs(config.quarterMs)}`;
-  else if (d.phase === PHASE.PAUSED) statusText = 'PAUSED';
-  else if (d.phase === PHASE.BREAK) statusText = `Break · Q${q} played ${formatMs(timer.quarterDurationsMs.at(-1) ?? 0)}`;
-  else if (d.phase === PHASE.FINISHED) statusText = 'Full time';
-  else if (d.isOvertime) statusText = `End Q${q} when the referee blows the whistle`;
+  if (d.phase === PHASE.IDLE) statusText = t('live.ready', { n: config.quarterCount, length: formatMs(config.quarterMs) });
+  else if (d.phase === PHASE.PAUSED) statusText = t('live.paused');
+  else if (d.phase === PHASE.BREAK) statusText = t('live.break', { q, time: formatMs(timer.quarterDurationsMs.at(-1) ?? 0) });
+  else if (d.phase === PHASE.FINISHED) statusText = t('live.fullTime');
+  else if (d.isOvertime) statusText = t('live.whistle', { q });
   setText('live-status', statusText);
   status.classList.toggle('paused', d.phase === PHASE.PAUSED);
 
   // Badges
-  const badges = [badge(isAway(match) ? 'AWAY' : 'HOME')];
-  if (match.debug) badges.push(badge(`DEBUG ${match.debug.speed}×`, 'debug'));
+  const badges = [badge(t(isAway(match) ? 'common.awayBadge' : 'common.homeBadge'))];
+  if (match.debug) badges.push(badge(t('live.badgeDebug', { speed: match.debug.speed }), 'debug'));
   if (inPlay && d.reminderEnabled) {
+    const time = formatShort(config.reminderAtMs);
     badges.push(timer.reminderFired
-      ? badge(`Sub ✓ ${formatShort(config.reminderAtMs)}`, 'ok')
-      : badge(`Sub at ${formatShort(config.reminderAtMs)}`));
+      ? badge(t('live.badgeSubDone', { time }), 'ok')
+      : badge(t('live.badgeSubAt', { time })));
   }
-  if (d.phase === PHASE.FINISHED) badges.push(badge('FULL TIME', 'ok'));
+  if (d.phase === PHASE.FINISHED) badges.push(badge(t('live.badgeFullTime'), 'ok'));
   const wl = wakeLockStatus();
-  if (match.status === 'live' && wl !== 'on' && wl !== 'off') badges.push(badge('⚠ Screen may sleep', 'bad'));
+  if (match.status === 'live' && wl !== 'on' && wl !== 'off') badges.push(badge(t('live.badgeSleep'), 'bad'));
   const badgeKey = badges.map((b) => b.className + b.textContent).join('|');
   const box = $('live-badges');
   if (box.dataset.key !== badgeKey) {
@@ -95,7 +96,7 @@ export function renderLive(d) {
   $('btn-share').hidden = !finished;
   end.classList.toggle('btn-end-hidden', !inPlay);
   end.disabled = !inPlay;
-  if (!endButton.isArmed()) setText('btn-end', d.isLastQuarter ? 'End match' : `End Q${q}`);
+  if (!endButton.isArmed()) setText('btn-end', d.isLastQuarter ? t('live.endMatch') : t('live.endQ', { q }));
   const canGoal = d.phase !== PHASE.IDLE;
   $('btn-goal').disabled = !canGoal;
   $('btn-opp-goal').disabled = !canGoal;
@@ -116,7 +117,7 @@ export function renderLive(d) {
       ...goals.map((g) =>
         el('li', { class: g.team === 'them' ? 'them' : '' },
           el('span', { class: 'min', textContent: g.minute }),
-          el('span', { class: 'who', textContent: g.team === 'them' ? `${match.opponent || 'Opponent'}` : `⚽ ${g.label}` }),
+          el('span', { class: 'who', textContent: g.team === 'them' ? `${match.opponent || t('common.opponent')}` : `⚽ ${g.label}` }),
           el('span', { class: 'at', textContent: g.clock }),
         ),
       ),

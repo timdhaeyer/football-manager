@@ -22,7 +22,7 @@
 <body>
   <main id="app">
     <section id="view-loading" class="view view-center">
-      <p>Loading…</p>
+      <p data-i18n="app.loading">Loading…</p>
       <noscript>Football Manager needs JavaScript.</noscript>
     </section>
 
@@ -31,69 +31,78 @@
       <header class="bar">
         <img class="club-logo" src="icons/club-logo.png" alt="" width="30" height="56">
         <h1>Football Manager</h1>
-        <button id="sel-settings" class="icon-btn" aria-label="Settings">⚙︎</button>
+        <button id="sel-settings" class="icon-btn" data-open-settings data-i18n-aria-label="common.settings" aria-label="Settings">⚙︎</button>
       </header>
       <div class="scroll">
         <p id="sel-team" class="team-name"></p>
         <div id="sel-plan" class="plan-banner" hidden>
           <span id="sel-plan-text"></span>
-          <button id="sel-plan-btn" class="btn btn-small btn-primary">Load</button>
+          <button id="sel-plan-btn" class="btn btn-small btn-primary" data-i18n="sel.load">Load</button>
         </div>
         <label class="field">
-          <span>Opponent</span>
-          <input id="sel-opponent" type="text" autocomplete="off" autocapitalize="words" placeholder="Optional">
+          <span data-i18n="common.opponent">Opponent</span>
+          <input id="sel-opponent" type="text" autocomplete="off" autocapitalize="words" data-i18n-placeholder="common.optional" placeholder="Optional">
         </label>
         <div class="field">
-          <span>Venue</span>
-          <div class="segmented" role="group" aria-label="Venue">
-            <button id="sel-home" class="btn" type="button" aria-pressed="true">Home</button>
-            <button id="sel-away" class="btn" type="button" aria-pressed="false">Away</button>
+          <span data-i18n="common.venue">Venue</span>
+          <div class="segmented" role="group" data-i18n-aria-label="common.venue" aria-label="Venue">
+            <button id="sel-home" class="btn" type="button" aria-pressed="true" data-i18n="common.home">Home</button>
+            <button id="sel-away" class="btn" type="button" aria-pressed="false" data-i18n="common.away">Away</button>
           </div>
         </div>
         <div class="sel-tools">
           <span id="sel-count" class="muted"></span>
-          <button id="sel-all" class="btn btn-small">All</button>
-          <button id="sel-none" class="btn btn-small">None</button>
+          <button id="sel-all" class="btn btn-small" data-i18n="common.all">All</button>
+          <button id="sel-none" class="btn btn-small" data-i18n="common.none">None</button>
         </div>
         <ul id="sel-players" class="player-grid"></ul>
         <div id="sel-empty" class="empty" hidden>
-          <p>No squad yet. Import your squad file once on this device.</p>
-          <button id="sel-import" class="btn btn-primary">Import squad</button>
+          <p data-i18n="sel.noSquad">No squad yet. Import your squad file once on this device.</p>
+          <button id="sel-import" class="btn btn-primary" data-open-settings data-i18n="sel.import">Import squad</button>
         </div>
       </div>
       <footer class="actions">
-        <button id="sel-start" class="btn btn-primary btn-xl">Start match</button>
+        <button id="sel-start" class="btn btn-primary btn-xl" data-i18n="sel.start">Start match</button>
       </footer>
     </section>
 
     <!-- Calendar: planned matches -->
     <section id="view-fixtures" class="view" hidden>
-      <header class="bar"><h1>Calendar</h1></header>
+      <header class="bar">
+        <h1 data-i18n="tab.calendar">Calendar</h1>
+        <button id="fix-settings" class="icon-btn" data-open-settings data-i18n-aria-label="common.settings" aria-label="Settings">⚙︎</button>
+      </header>
       <div class="scroll">
         <ul id="fix-list" class="rows"></ul>
-        <p id="fix-empty" class="muted empty">No planned matches.</p>
-        <h3 id="fix-past-title" hidden>Past, never started</h3>
+        <p id="fix-empty" class="muted empty" data-i18n="fix.empty">No planned matches.</p>
+        <h3 id="fix-past-title" hidden data-i18n="fix.past">Past, never started</h3>
         <ul id="fix-past" class="rows"></ul>
       </div>
       <footer class="actions">
-        <button id="fix-add" class="btn btn-primary">+ Plan match</button>
+        <button id="fix-add" class="btn btn-primary" data-i18n="fix.add">+ Plan match</button>
       </footer>
     </section>
 
     <!-- Match history -->
     <section id="view-history" class="view" hidden>
-      <header class="bar"><h1>History</h1></header>
+      <header class="bar">
+        <h1 data-i18n="tab.history">History</h1>
+        <button id="hist-settings" class="icon-btn" data-open-settings data-i18n-aria-label="common.settings" aria-label="Settings">⚙︎</button>
+      </header>
       <div class="scroll">
         <ul id="hist-list" class="rows"></ul>
-        <p id="hist-empty" class="muted empty" hidden>No finished matches yet.</p>
+        <p id="hist-empty" class="muted empty" hidden data-i18n="hist.empty">No finished matches yet.</p>
       </div>
     </section>
 
     <!-- Squad management -->
     <section id="view-squad" class="view" hidden>
-      <header class="bar"><h1>Squad</h1></header>
+      <header class="bar">
+        <h1 data-i18n="tab.squad">Squad</h1>
+        <button id="squad-settings" class="icon-btn" data-open-settings data-i18n-aria-label="common.settings" aria-label="Settings">⚙︎</button>
+      </header>
       <div class="scroll">
-        <label class="field"><span>Team name</span><input id="squad-team" type="text" autocomplete="off" autocapitalize="words"></label>
+        <label class="field"><span data-i18n="squad.teamName">Team name</span><input id="squad-team" type="text" autocomplete="off" autocapitalize="words"></label>
         <p id="squad-count" class="muted"></p>
         <ul id="squad-active" class="player-grid"></ul>
         <details id="squad-inactive-wrap" class="inactive" hidden>
@@ -102,7 +111,7 @@
         </details>
       </div>
       <footer class="actions">
-        <button id="squad-add" class="btn btn-primary">+ Add player</button>
+        <button id="squad-add" class="btn btn-primary" data-i18n="squad.add">+ Add player</button>
       </footer>
     </section>
 
@@ -111,7 +120,7 @@
       <header class="bar live-bar">
         <span id="live-quarter" class="quarter">Q1</span>
         <span id="live-badges" class="badges"></span>
-        <button id="live-settings" class="icon-btn" aria-label="Settings">⚙︎</button>
+        <button id="live-settings" class="icon-btn" data-open-settings data-i18n-aria-label="common.settings" aria-label="Settings">⚙︎</button>
       </header>
       <div class="clock-wrap">
         <div id="live-clock" class="clock">00:00</div>
@@ -125,11 +134,11 @@
       </div>
       <ol id="goal-list" class="goal-list"></ol>
       <footer class="controls">
-        <button id="btn-goal" class="btn btn-goal btn-xl">+ Goal</button>
-        <button id="btn-opp-goal" class="btn btn-opp">+ Opponent</button>
-        <button id="btn-undo" class="btn btn-secondary">Undo</button>
+        <button id="btn-goal" class="btn btn-goal btn-xl" data-i18n="live.goal">+ Goal</button>
+        <button id="btn-opp-goal" class="btn btn-opp" data-i18n="live.oppGoal">+ Opponent</button>
+        <button id="btn-undo" class="btn btn-secondary" data-i18n="live.undo">Undo</button>
         <button id="btn-end" class="btn btn-danger">End Q1</button>
-        <button id="btn-share" class="btn btn-share" hidden>Share result</button>
+        <button id="btn-share" class="btn btn-share" hidden data-i18n="live.share">Share result</button>
         <button id="btn-main" class="btn btn-primary btn-xl btn-main">Start Q1</button>
       </footer>
     </section>
@@ -137,92 +146,100 @@
     <!-- Settings -->
     <section id="view-settings" class="view" hidden>
       <header class="bar">
-        <button id="set-back" class="btn btn-small">‹ Back</button>
-        <h1>Settings</h1>
+        <button id="set-back" class="btn btn-small" data-i18n="common.back">‹ Back</button>
+        <h1 data-i18n="common.settings">Settings</h1>
         <span></span>
       </header>
       <div class="scroll settings">
         <section class="card">
-          <h2>Match format</h2>
-          <p class="muted">Applies to the next match.</p>
-          <label class="field"><span>Quarters</span><input id="set-quarters" type="number" inputmode="numeric" min="1" max="8"></label>
-          <label class="field"><span>Quarter length (minutes)</span><input id="set-qmin" type="number" inputmode="numeric" min="1" max="60"></label>
-          <label class="field"><span>Substitution reminder at (m:ss, 0 = off)</span><input id="set-reminder" type="text" inputmode="numeric" placeholder="7:30"></label>
-          <button id="set-save" class="btn btn-primary">Save</button>
+          <h2 data-i18n="set.language">Language</h2>
+          <div class="segmented" role="group" data-i18n-aria-label="set.language" aria-label="Language">
+            <button id="set-lang-en" class="btn" type="button" lang="en" aria-pressed="true">English</button>
+            <button id="set-lang-nl" class="btn" type="button" lang="nl" aria-pressed="false">Nederlands</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 data-i18n="set.format">Match format</h2>
+          <p class="muted" data-i18n="set.formatHint">Applies to the next match.</p>
+          <label class="field"><span data-i18n="set.quarters">Quarters</span><input id="set-quarters" type="number" inputmode="numeric" min="1" max="8"></label>
+          <label class="field"><span data-i18n="set.qmin">Quarter length (minutes)</span><input id="set-qmin" type="number" inputmode="numeric" min="1" max="60"></label>
+          <label class="field"><span data-i18n="set.reminder">Substitution reminder at (m:ss, 0 = off)</span><input id="set-reminder" type="text" inputmode="numeric" placeholder="7:30"></label>
+          <button id="set-save" class="btn btn-primary" data-i18n="common.save">Save</button>
           <p id="set-error" class="error" hidden></p>
         </section>
 
         <section class="card">
-          <h2>Squad</h2>
+          <h2 data-i18n="set.squad">Squad</h2>
           <p id="set-squad-summary" class="muted"></p>
-          <button id="set-manage-squad" class="btn btn-secondary">Manage squad</button>
-          <label class="btn btn-secondary file-btn">Import squad file…<input id="set-squad-file" type="file" accept=".json,application/json,text/plain" hidden></label>
-          <label class="field"><span>…or paste JSON / one player per line ("7 Lars")</span><textarea id="set-squad-text" rows="5"></textarea></label>
-          <button id="set-squad-paste" class="btn btn-secondary">Import pasted squad</button>
+          <button id="set-manage-squad" class="btn btn-secondary" data-i18n="set.manageSquad">Manage squad</button>
+          <label class="btn btn-secondary file-btn"><span data-i18n="set.importFile">Import squad file…</span><input id="set-squad-file" type="file" accept=".json,application/json,text/plain" hidden></label>
+          <label class="field"><span data-i18n="set.pasteLabel">…or paste JSON / one player per line ("7 Lars")</span><textarea id="set-squad-text" rows="5"></textarea></label>
+          <button id="set-squad-paste" class="btn btn-secondary" data-i18n="set.importPasted">Import pasted squad</button>
           <pre id="set-squad-error" class="error" hidden></pre>
         </section>
 
         <section class="card">
-          <h2>Alerts</h2>
-          <p class="muted">Turn the volume up. The beep also plays with the silent switch on (iOS 16.4+).</p>
-          <button id="set-test-alert" class="btn btn-secondary">Test beep + flash</button>
+          <h2 data-i18n="set.alerts">Alerts</h2>
+          <p class="muted" data-i18n="set.alertsHint">Turn the volume up. The beep also plays with the silent switch on (iOS 16.4+).</p>
+          <button id="set-test-alert" class="btn btn-secondary" data-i18n="set.testAlert">Test beep + flash</button>
         </section>
 
         <section class="card">
-          <h2>Current match</h2>
+          <h2 data-i18n="set.currentMatch">Current match</h2>
           <p id="set-match-info" class="muted"></p>
-          <button id="set-abandon" class="btn btn-danger">Abandon match</button>
+          <button id="set-abandon" class="btn btn-danger" data-i18n="set.abandon">Abandon match</button>
         </section>
 
         <section class="card">
-          <h2>Debug</h2>
-          <label class="field"><span>Time speed (new matches only)</span>
+          <h2 data-i18n="set.debug">Debug</h2>
+          <label class="field"><span data-i18n="set.debugSpeed">Time speed (new matches only)</span>
             <select id="set-debug">
-              <option value="1">Off (real time)</option>
+              <option value="1" data-i18n="set.debugOff">Off (real time)</option>
               <option value="10">10× faster</option>
               <option value="60">60× faster</option>
             </select>
           </label>
-          <h3>Diagnostics</h3>
-          <pre id="set-diag" class="diag"></pre>
         </section>
+
+        <p id="set-version" class="muted version"></p>
       </div>
     </section>
 
     <nav id="tabbar" class="tabbar" hidden>
-      <button type="button" data-view="selection">Match</button>
-      <button type="button" data-view="fixtures">Calendar</button>
-      <button type="button" data-view="history">History</button>
-      <button type="button" data-view="squad">Squad</button>
+      <button type="button" data-view="selection" data-i18n="tab.match">Match</button>
+      <button type="button" data-view="fixtures" data-i18n="tab.calendar">Calendar</button>
+      <button type="button" data-view="history" data-i18n="tab.history">History</button>
+      <button type="button" data-view="squad" data-i18n="tab.squad">Squad</button>
     </nav>
   </main>
 
   <!-- Goal picker -->
   <div id="picker" class="sheet" hidden>
     <div class="sheet-body">
-      <h2 id="picker-title">Goal</h2>
+      <h2 id="picker-title" data-i18n="picker.title">Goal</h2>
       <ul id="picker-players" class="player-grid"></ul>
       <div class="row">
-        <button id="picker-own" class="btn btn-secondary">Own goal (opponent)</button>
-        <button id="picker-unknown" class="btn btn-secondary">Unknown scorer</button>
+        <button id="picker-own" class="btn btn-secondary" data-i18n="goal.ownGoal">Own goal (opponent)</button>
+        <button id="picker-unknown" class="btn btn-secondary" data-i18n="goal.unknown">Unknown scorer</button>
       </div>
-      <button id="picker-cancel" class="btn btn-small btn-cancel">Cancel</button>
+      <button id="picker-cancel" class="btn btn-small btn-cancel" data-i18n="common.cancel">Cancel</button>
     </div>
   </div>
 
-  <!-- Match summary for the parents (Dutch) -->
+  <!-- Match summary for the parents (in the app language) -->
   <div id="share" class="sheet" hidden>
     <div class="sheet-body">
-      <h2>Match summary</h2>
-      <img id="share-card" class="share-card" alt="Result card" hidden>
+      <h2 data-i18n="share.title">Match summary</h2>
+      <img id="share-card" class="share-card" data-i18n-alt="share.cardAlt" alt="Result card" hidden>
       <div class="row">
-        <button id="share-image" class="btn btn-share">Share image</button>
-        <button id="share-native" class="btn btn-secondary" hidden>Share text</button>
+        <button id="share-image" class="btn btn-share" data-i18n="share.image">Share image</button>
+        <button id="share-native" class="btn btn-secondary" hidden data-i18n="share.text">Share text</button>
       </div>
       <textarea id="share-text" class="share-text" rows="7" readonly></textarea>
-      <button id="share-copy" class="btn btn-primary">Copy text</button>
-      <button id="share-delete" class="btn btn-danger" hidden>Delete match</button>
-      <button id="share-close" class="btn btn-small btn-cancel">Close</button>
+      <button id="share-copy" class="btn btn-primary" data-i18n="share.copy">Copy text</button>
+      <button id="share-delete" class="btn btn-danger" hidden data-i18n="share.delete">Delete match</button>
+      <button id="share-close" class="btn btn-small btn-cancel" data-i18n="common.close">Close</button>
     </div>
   </div>
 
@@ -230,28 +247,28 @@
   <div id="fixture-sheet" class="sheet" hidden>
     <div class="sheet-body">
       <h2 id="fx-title">Plan match</h2>
-      <label class="field"><span>Opponent</span><input id="fx-opponent" type="text" autocomplete="off" autocapitalize="words"></label>
+      <label class="field"><span data-i18n="common.opponent">Opponent</span><input id="fx-opponent" type="text" autocomplete="off" autocapitalize="words"></label>
       <div class="field">
-        <span>Venue</span>
-        <div class="segmented" role="group" aria-label="Venue">
-          <button id="fx-home" class="btn" type="button" aria-pressed="true">Home</button>
-          <button id="fx-away" class="btn" type="button" aria-pressed="false">Away</button>
+        <span data-i18n="common.venue">Venue</span>
+        <div class="segmented" role="group" data-i18n-aria-label="common.venue" aria-label="Venue">
+          <button id="fx-home" class="btn" type="button" aria-pressed="true" data-i18n="common.home">Home</button>
+          <button id="fx-away" class="btn" type="button" aria-pressed="false" data-i18n="common.away">Away</button>
         </div>
       </div>
       <div class="row">
-        <label class="field grow"><span>Date</span><input id="fx-date" type="date"></label>
-        <label class="field grow"><span>Kick-off</span><input id="fx-time" type="time" step="300"></label>
+        <label class="field grow"><span data-i18n="fx.date">Date</span><input id="fx-date" type="date"></label>
+        <label class="field grow"><span data-i18n="fx.kickoff">Kick-off</span><input id="fx-time" type="time" step="300"></label>
       </div>
       <div class="sel-tools">
         <span id="fx-count" class="muted"></span>
-        <button id="fx-all" class="btn btn-small" type="button">All</button>
-        <button id="fx-none" class="btn btn-small" type="button">None</button>
+        <button id="fx-all" class="btn btn-small" type="button" data-i18n="common.all">All</button>
+        <button id="fx-none" class="btn btn-small" type="button" data-i18n="common.none">None</button>
       </div>
       <ul id="fx-players" class="player-grid"></ul>
       <p id="fx-error" class="error" hidden></p>
-      <button id="fx-save" class="btn btn-primary">Save</button>
-      <button id="fx-delete" class="btn btn-danger">Delete</button>
-      <button id="fx-cancel" class="btn btn-small btn-cancel">Cancel</button>
+      <button id="fx-save" class="btn btn-primary" data-i18n="common.save">Save</button>
+      <button id="fx-delete" class="btn btn-danger" data-i18n="common.delete">Delete</button>
+      <button id="fx-cancel" class="btn btn-small btn-cancel" data-i18n="common.cancel">Cancel</button>
     </div>
   </div>
 
@@ -259,19 +276,19 @@
   <div id="player-sheet" class="sheet" hidden>
     <div class="sheet-body">
       <h2 id="pl-title">Player</h2>
-      <label class="field"><span>Name</span><input id="pl-name" type="text" autocomplete="off" autocapitalize="words"></label>
-      <label class="field"><span>Shirt number (optional)</span><input id="pl-number" type="number" inputmode="numeric" min="0" max="99"></label>
+      <label class="field"><span data-i18n="pl.name">Name</span><input id="pl-name" type="text" autocomplete="off" autocapitalize="words"></label>
+      <label class="field"><span data-i18n="pl.number">Shirt number (optional)</span><input id="pl-number" type="number" inputmode="numeric" min="0" max="99"></label>
       <div class="field">
-        <span>Status</span>
-        <div class="segmented" role="group" aria-label="Status">
-          <button id="pl-active" class="btn" type="button" aria-pressed="true">Active</button>
-          <button id="pl-inactive" class="btn" type="button" aria-pressed="false">Inactive</button>
+        <span data-i18n="pl.status">Status</span>
+        <div class="segmented" role="group" data-i18n-aria-label="pl.status" aria-label="Status">
+          <button id="pl-active" class="btn" type="button" aria-pressed="true" data-i18n="pl.active">Active</button>
+          <button id="pl-inactive" class="btn" type="button" aria-pressed="false" data-i18n="pl.inactive">Inactive</button>
         </div>
       </div>
-      <p class="muted">Inactive players are hidden from match selection but stay in the match history.</p>
+      <p class="muted" data-i18n="pl.inactiveHint">Inactive players are hidden from match selection but stay in the match history.</p>
       <p id="pl-error" class="error" hidden></p>
-      <button id="pl-save" class="btn btn-primary">Save</button>
-      <button id="pl-cancel" class="btn btn-small btn-cancel">Cancel</button>
+      <button id="pl-save" class="btn btn-primary" data-i18n="common.save">Save</button>
+      <button id="pl-cancel" class="btn btn-small btn-cancel" data-i18n="common.cancel">Cancel</button>
     </div>
   </div>
 
@@ -290,14 +307,14 @@
   <div id="flash" class="flash" hidden role="alert">
     <div class="flash-title"></div>
     <div class="flash-detail"></div>
-    <div class="flash-hint">Tap to dismiss</div>
+    <div class="flash-hint" data-i18n="app.flashHint">Tap to dismiss</div>
   </div>
 
   <div id="toast" class="toast" hidden></div>
   <div id="update-banner" class="update-banner" hidden>
-    <span>Update available</span>
-    <button id="update-reload" class="btn btn-small btn-primary">Reload</button>
+    <span data-i18n="app.update">Update available</span>
+    <button id="update-reload" class="btn btn-small btn-primary" data-i18n="app.reload">Reload</button>
   </div>
-  <div class="rotate">Turn your phone to portrait</div>
+  <div class="rotate" data-i18n="app.rotate">Turn your phone to portrait</div>
 </body>
 </html>

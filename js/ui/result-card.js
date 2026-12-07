@@ -1,5 +1,6 @@
 // Renders the shareable result card (PNG) from the summary model, in the app's style:
 // home team left, away team right, big score in the middle, goals under each team.
+import { t } from '../core/i18n.js';
 import { initials } from '../core/summary.js';
 
 const W = 1080;
@@ -40,9 +41,9 @@ const font = (weight, size) => `${weight} ${size}px ${FONT}`;
 
 function fit(ctx, text, maxW) {
   if (ctx.measureText(text).width <= maxW) return text;
-  let t = text;
-  while (t.length > 1 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
-  return `${t.trimEnd()}…`;
+  let cut = text;
+  while (cut.length > 1 && ctx.measureText(`${cut}…`).width > maxW) cut = cut.slice(0, -1);
+  return `${cut.trimEnd()}…`;
 }
 
 function wrapTwoLines(ctx, text, maxW) {
@@ -69,8 +70,8 @@ function roundedRect(ctx, x, y, w, h, r) {
 
 function goalLabel(item) {
   if (item.team === 'them') return '';
-  if (item.kind === 'ownGoal') return 'Own goal';
-  if (item.kind === 'unknown') return 'Onbekend';
+  if (item.kind === 'ownGoal') return t('sum.ownGoal');
+  if (item.kind === 'unknown') return t('sum.unknownCard');
   return item.playerName;
 }
 
@@ -149,9 +150,9 @@ export async function renderResultCard(model) {
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = COLOR.muted;
   ctx.font = font(700, 30);
-  ctx.fillText(`${model.statusNl} · ${model.venueNl}`.toUpperCase(), W / 2, 84);
+  ctx.fillText(`${model.status} · ${model.venue}`.toUpperCase(), W / 2, 84);
   ctx.font = font(500, 30);
-  ctx.fillText(model.dateNl, W / 2, 128);
+  ctx.fillText(model.date, W / 2, 128);
 
   sides.forEach((side, i) => drawTile(ctx, side, COL_X[i], 170, crest));
 
@@ -187,7 +188,7 @@ export async function renderResultCard(model) {
     ctx.textBaseline = 'middle';
     ctx.font = font(600, 32);
     ctx.fillStyle = COLOR.muted;
-    ctx.fillText('Geen doelpunten', W / 2, firstRow);
+    ctx.fillText(t('sum.noGoals'), W / 2, firstRow);
   } else {
     model.home.goals.forEach((g, i) => drawGoalRow(ctx, g, firstRow + i * ROW, false));
     model.away_.goals.forEach((g, i) => drawGoalRow(ctx, g, firstRow + i * ROW, true));

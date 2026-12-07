@@ -15,12 +15,15 @@ GitHub Pages, data in IndexedDB on the phone.
   _Unknown scorer_); `+ Opponent` for opponent goals; _Undo goal_ removes the last goal after confirmation.
 - **Squad selection** per match from the imported squad file, plus opponent name and **Home / Away**
   (the scoreboard lists the home team first; a HOME/AWAY badge shows during the match).
-- **Match summary for the parents** (in Dutch) at full time: a **result card image** (crests, big score, goals
-  under each team) and a text version (score, goals with minute and running score, scorers). _Share image_ sends
-  only the card via the iOS share sheet, e.g. to WhatsApp; _Share text_ / _Copy text_ for the text.
+- **Match summary for the parents** at full time, in the app language: a **result card image** (crests, big score,
+  goals under each team) and a text version (score, goals with minute and running score, scorers). _Share image_
+  sends only the card via the iOS share sheet, e.g. to WhatsApp; _Share text_ / _Copy text_ for the text.
 - Recovers after the app is killed: the timer is derived from timestamps stored in IndexedDB on every change.
 - Keeps the screen on (Screen Wake Lock), works offline (service worker), club colours and crest.
-- **Tabs** (hidden during a match): _Match_, _Calendar_, _History_, _Squad_.
+- **Tabs** (hidden during a match): _Match_, _Calendar_, _History_, _Squad_. The ⚙︎ gear in each header (and on the
+  live screen) opens _Settings_; _Back_ returns to where you came from.
+- **Language**: English (default) or Dutch, under _Settings → Language_. It applies to the whole app, including
+  the match summary and result card. Strings live in `js/core/i18n.js`; static HTML text uses `data-i18n*` attributes.
 - **Calendar**: plan matches ahead (opponent, home/away, date + kick-off, selection). From 1 hour before kick-off a
   _Start_ button opens the match directly (or use the _Today_ banner on the match screen to adjust it first);
   starting the match removes it from the calendar.
@@ -35,7 +38,7 @@ GitHub Pages, data in IndexedDB on the phone.
 index.html, manifest.webmanifest, sw.js   app shell, PWA manifest, offline cache
 css/app.css                               mobile-first, high-contrast styles (club colours)
 fonts/                                    Outfit (club website typeface), self-hosted, SIL OFL 1.1
-js/core/        pure logic, no DOM: clock, timer state machine, match, squad, format (unit-tested)
+js/core/        pure logic, no DOM: clock, timer state machine, match, squad, format, i18n (unit-tested)
 js/platform/    browser adapters: IndexedDB store, alerts (beep/flash), wake lock, lifecycle, log
 js/ui/          views: selection, live, goal picker, settings
 js/vendor/      idb 8.0.4 (vendored, ISC)
@@ -49,7 +52,7 @@ No framework and no build step. Node 22+ is only needed for tests and the dev se
 ## Develop
 
 ```powershell
-npm test            # unit tests (timer, clock, match, squad, PWA checks)
+npm test            # unit tests (timer, clock, match, squad, i18n, PWA checks)
 npm run serve       # http://localhost:8080 (localhost is a secure context)
 ```
 
@@ -57,8 +60,7 @@ npm run serve       # http://localhost:8080 (localhost is a secure context)
   and debug matches carry a purple `DEBUG` badge.
 - The service worker is disabled on `localhost` so caching doesn't get in the way; add `?sw=1` to test it.
 - If a `squad.json` exists in the project root it is loaded automatically on first start (local dev only).
-- _Settings → Diagnostics_ shows version, wake-lock / audio / storage state, clock re-anchor drift and the last
-  50 log lines (there is no Safari Web Inspector on Windows).
+- The version (commit SHA, or `dev` locally) is shown at the bottom of _Settings_.
 
 ## Squad file
 
@@ -85,7 +87,7 @@ missing from a new file are kept as inactive.
 2. Repo _Settings → Pages → Build and deployment → Source: GitHub Actions_.
 3. Every push to `main` runs the tests and, if green, deploys an allowlist of files
    (`.github/workflows/pages.yml`). The short commit SHA is stamped into `js/version.js` and `sw.js`, so each
-   deploy is a new service worker version (shown in _Settings → Diagnostics_).
+   deploy is a new service worker version (shown at the bottom of _Settings_).
 4. Updates are never applied during a live match: an _Update available_ banner appears between matches.
 
 Use branches for experiments: the Pages site is also your match-day app.

@@ -2,6 +2,7 @@
 // "+ Goal" was tapped, not when the scorer is chosen.
 import { sortPlayers } from '../core/squad.js';
 import { matchMinute, quarterClock } from '../core/format.js';
+import { t } from '../core/i18n.js';
 import { $, el, playerButton } from './dom.js';
 
 let app;
@@ -20,7 +21,10 @@ export function openGoalPicker(at) {
   const { match, players } = app.state;
   const byId = new Map(players.map((p) => [p.id, p]));
   const squad = sortPlayers(match.selection.map((id) => byId.get(id)).filter(Boolean));
-  $('picker-title').textContent = `Goal · ${matchMinute(match.config, at.quarter, at.elapsedMs)} (${quarterClock(match.config, at.quarter, at.elapsedMs)})`;
+  $('picker-title').textContent = t('picker.titleAt', {
+    minute: matchMinute(match.config, at.quarter, at.elapsedMs),
+    clock: quarterClock(match.config, at.quarter, at.elapsedMs),
+  });
   $('picker-players').replaceChildren(
     ...squad.map((p) => el('li', {}, playerButton(p, { onClick: () => choose({ team: 'us', kind: 'player', player: p }) }))),
   );

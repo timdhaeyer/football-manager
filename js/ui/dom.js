@@ -1,6 +1,16 @@
 // Small DOM helpers shared by the views.
+import { getLang, t } from '../core/i18n.js';
 
 export const $ = (id) => document.getElementById(id);
+
+// Fills every data-i18n / data-i18n-placeholder / data-i18n-aria-label / data-i18n-alt element.
+export function applyStaticText(root = document) {
+  document.documentElement.lang = getLang();
+  for (const node of root.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
+  for (const node of root.querySelectorAll('[data-i18n-placeholder]')) node.placeholder = t(node.dataset.i18nPlaceholder);
+  for (const node of root.querySelectorAll('[data-i18n-aria-label]')) node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
+  for (const node of root.querySelectorAll('[data-i18n-alt]')) node.alt = t(node.dataset.i18nAlt);
+}
 
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -16,14 +26,14 @@ export function el(tag, props = {}, ...children) {
 
 let toastTimer = null;
 export function toast(text, ms = 2200) {
-  const t = $('toast');
-  t.textContent = text;
-  t.hidden = false;
+  const node = $('toast');
+  node.textContent = text;
+  node.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.hidden = true), ms);
+  toastTimer = setTimeout(() => (node.hidden = true), ms);
 }
 
-export function confirmDialog({ title, message = '', ok = 'OK', cancel = 'Cancel' }) {
+export function confirmDialog({ title, message = '', ok = t('common.ok'), cancel = t('common.cancel') }) {
   const d = $('dialog');
   $('dialog-title').textContent = title;
   $('dialog-message').textContent = message;

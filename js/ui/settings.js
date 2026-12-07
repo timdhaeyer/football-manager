@@ -1,18 +1,19 @@
-// Settings: match format, squad import, alert test, debug speed, diagnostics.
+// Settings: language, match format, squad import, alert test, debug speed.
 import { formatShort, parseMinSec } from '../core/format.js';
+import { formatDate, getLang, t } from '../core/i18n.js';
 import { sortPlayers } from '../core/squad.js';
-import { getLog, onLog } from '../platform/log.js';
-import { audioState } from '../platform/alerts.js';
-import { wakeLockStatus } from '../platform/wakelock.js';
 import { VERSION } from '../version.js';
 import { $, playerLabel, toast, twoStep } from './dom.js';
 
+const CREATED = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+
 let app;
-let diagTimer = null;
 
 export function initSettings(appRef) {
   app = appRef;
-  $('set-back').addEventListener('click', () => app.show(app.state.match ? 'live' : 'selection'));
+  $('set-back').addEventListener('click', () => app.closeSettings());
+  $('set-lang-en').addEventListener('click', () => app.setLanguage('en'));
+  $('set-lang-nl').addEventListener('click', () => app.setLanguage('nl'));
   $('set-save').addEventListener('click', save);
   $('set-manage-squad').addEventListener('click', () => app.show('squad'));
   $('set-squad-file').addEventListener('change', async (e) => {
@@ -28,14 +29,17 @@ export function initSettings(appRef) {
     renderSettings();
   });
   twoStep($('set-abandon'), {
-    confirmLabel: 'Tap again to abandon',
+    confirmLabel: () => t('set.abandonConfirm'),
     onConfirm: () => app.abandonMatch(),
   });
-  onLog(() => { if (app.state.view === 'settings') renderDiagnostics(); });
 }
 
 export function renderSettings() {
   const { settings, match, players, team } = app.state;
+  const lang = getLang();
+  $('set-lang-en').setAttribute('aria-pressed', String(lang === 'en'));
+  $('set-lang-nl').setAttribute('aria-pressed', String(lang === 'nl'));
+
   $('set-quarters').value = settings.quarterCount;
   $('set-qmin').value = Math.round(settings.quarterMs / 60000);
   $('set-reminder').value = settings.reminderAtMs ? formatShort(settings.reminderAtMs) : '0';
@@ -43,25 +47,28 @@ export function renderSettings() {
 
   const active = sortPlayers(players.filter((p) => p.active));
   $('set-squad-summary').textContent = active.length
-    ? `${team?.name ? `${team.name}: ` : ''}${active.length} players: ${active.map(playerLabel).join(', ')}`
-    : 'No squad imported on this device yet.';
+    ? `${team?.name ? `${team.name}: ` : ''}${t('set.squadSummary', { n: active.length, list: active.map(playerLabel).join(', ') })}`
+    : t('set.noSquad');
 
   const live = match?.status === 'live';
   $('set-match-info').textContent = match
-    ? `${live ? 'Live' : 'Finished'} ${match.venue === 'away' ? 'away' : 'home'} match${match.opponent ? ` vs ${match.opponent}` : ''}, created ${new Date(match.createdAt).toLocaleString()}.`
-    : 'No active match.';
+    ? t('set.matchInfo', {
+      state: t(live ? 'set.matchLive' : 'set.matchFinished'),
+      venue: t(match.venue === 'away' ? 'set.matchAway' : 'set.matchHome'),
+      vs: match.opponent ? t('set.matchVs', { opponent: match.opponent }) : '',
+      when: formatDate(match.createdAt, CREATED),
+    })
+    : t('set.noMatch');
   $('set-abandon').disabled = !match;
   $('set-manage-squad').hidden = Boolean(match);
 
   const debug = $('set-debug');
+  for (const option of debug.options) {
+    if (option.value !== '1') option.textContent = t('set.debugFaster', { n: option.value });
+  }
   debug.value = String(settings.debugSpeed);
   debug.disabled = live;
-  renderDiagnostics();
-  clearInterval(diagTimer);
-  diagTimer = setInterval(() => {
-    if (app.state.view !== 'settings') return clearInterval(diagTimer);
-    renderDiagnostics();
-  }, 1000);
+  $('set-version').textContent = t('set.version', { version: VERSION });
 }
 
 async function importSquad(text) {
@@ -70,7 +77,7 @@ async function importSquad(text) {
   try {
     const { players } = await app.importSquadText(text);
     $('set-squad-text').value = '';
-    toast(`Imported ${players.length} players`);
+    toast(t('toast.imported', { n: players.length }));
     renderSettings();
   } catch (e) {
     err.textContent = e.message;
@@ -84,10 +91,10 @@ async function save() {
   const qMin = Number($('set-qmin').value);
   const reminderAtMs = parseMinSec($('set-reminder').value);
   const problems = [];
-  if (!Number.isInteger(quarterCount) || quarterCount < 1 || quarterCount > 8) problems.push('Quarters must be 1-8.');
-  if (!Number.isInteger(qMin) || qMin < 1 || qMin > 60) problems.push('Quarter length must be 1-60 minutes.');
-  if (reminderAtMs == null) problems.push('Reminder must look like 7:30 (or 0 for off).');
-  else if (reminderAtMs !== 0 && reminderAtMs >= qMin * 60000) problems.push('Reminder must be before the end of the quarter.');
+  if (!Number.isInteger(quarterCount) || quarterCount < 1 || quarterCount > 8) problems.push(t('set.errQuarters'));
+  if (!Number.isInteger(qMin) || qMin < 1 || qMin > 60) problems.push(t('set.errQmin'));
+  if (reminderAtMs == null) problems.push(t('set.errReminderFormat'));
+  else if (reminderAtMs !== 0 && reminderAtMs >= qMin * 60000) problems.push(t('set.errReminderBefore'));
   if (problems.length) {
     err.textContent = problems.join('\n');
     err.hidden = false;
@@ -95,25 +102,5 @@ async function save() {
   }
   err.hidden = true;
   await app.saveSettings({ quarterCount, quarterMs: qMin * 60000, reminderAtMs });
-  toast('Saved. Applies to the next match.');
-}
-
-function renderDiagnostics() {
-  const { clock, persistence, sw, match } = app.state;
-  const c = clock.info();
-  const lines = [
-    `version: ${VERSION}`,
-    `standalone: ${navigator.standalone === true || matchMedia('(display-mode: standalone)').matches}`,
-    `service worker: ${sw.status}${sw.waiting ? ' (update waiting)' : ''}`,
-    `storage persisted: ${persistence}`,
-    `wake lock: ${wakeLockStatus()}`,
-    `audio: ${audioState()}`,
-    `clock: speed ${c.speed}×, last re-anchor drift ${Math.round(c.lastDriftMs)} ms`,
-    `timer: ${match ? JSON.stringify(match.timer) : '-'}`,
-    `ua: ${navigator.userAgent}`,
-    '',
-    '— log (newest first) —',
-    ...[...getLog()].reverse().map((l) => `${l.at.slice(11, 19)} ${l.message}${l.data !== undefined ? ` ${JSON.stringify(l.data)}` : ''}`),
-  ];
-  $('set-diag').textContent = lines.join('\n');
+  toast(t('toast.settingsSaved'));
 }

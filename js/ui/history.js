@@ -1,5 +1,6 @@
 // History tab: finished matches, newest first. Tap to reopen the result card; swipe left to delete.
 import { historyRows } from '../core/history.js';
+import { t } from '../core/i18n.js';
 import { $, el, toast } from './dom.js';
 import { openShare } from './share.js';
 
@@ -26,20 +27,20 @@ export async function renderHistory() {
 }
 
 function row(r) {
-  const badges = [r.venue === 'away' ? 'AWAY' : 'HOME', r.debug ? 'DEBUG' : null].filter(Boolean).join(' · ');
+  const badges = [t(r.venue === 'away' ? 'common.awayBadge' : 'common.homeBadge'), r.debug ? 'DEBUG' : null].filter(Boolean).join(' · ');
   const main = el(
     'button',
     { class: 'btn row-main', type: 'button' },
     el('span', { class: 'row-text' },
-      el('span', { class: 'title', textContent: `vs ${r.opponent}` }),
-      el('span', { class: 'sub', textContent: `${r.dateNl} · ${badges}` }),
+      el('span', { class: 'title', textContent: t('common.vs', { opponent: r.opponent }) }),
+      el('span', { class: 'sub', textContent: `${r.date} · ${badges}` }),
     ),
     el('span', { class: `row-score ${r.result}`, textContent: `${r.us}–${r.them}` }),
   );
   const del = el('button', {
     class: 'swipe-delete',
     type: 'button',
-    textContent: 'Delete',
+    textContent: t('common.delete'),
     tabIndex: -1,
     on: { click: () => remove(r.id) },
   });
@@ -114,7 +115,7 @@ function swipeable(li, main, onTap) {
 async function remove(id) {
   openRow = null;
   await app.deleteMatch(id);
-  toast('Match deleted');
+  toast(t('toast.matchDeleted'));
   renderHistory();
 }
 
@@ -124,7 +125,7 @@ async function open(id) {
   openShare(match, {
     onDelete: async () => {
       await app.deleteMatch(id);
-      toast('Match deleted');
+      toast(t('toast.matchDeleted'));
       renderHistory();
     },
   });

@@ -1,6 +1,7 @@
 // Pure match operations. A match is a plain document persisted as one IndexedDB record.
 import { DEFAULT_CONFIG, PHASE, derive, initialTimer, reduce } from './timer.js';
 import { matchMinute, quarterClock } from './format.js';
+import { t } from './i18n.js';
 
 export const SCHEMA_VERSION = 1;
 
@@ -33,8 +34,8 @@ export function isAway(match) {
 // Both sides in football order: home team first.
 export function scoreboard(match, teamName = '') {
   const s = score(match);
-  const us = { side: 'us', name: teamName || 'Us', goals: s.us };
-  const them = { side: 'them', name: match.opponent || 'Opponent', goals: s.them };
+  const us = { side: 'us', name: teamName || t('common.us'), goals: s.us };
+  const them = { side: 'them', name: match.opponent || t('common.opponent'), goals: s.them };
   return isAway(match) ? [them, us] : [us, them];
 }
 
@@ -99,9 +100,9 @@ export function score(match) {
 }
 
 export function goalLabel(e) {
-  if (e.team === 'them') return 'Opponent';
-  if (e.kind === 'ownGoal') return 'Own goal (opponent)';
-  if (e.kind === 'unknown') return 'Unknown scorer';
+  if (e.team === 'them') return t('common.opponent');
+  if (e.kind === 'ownGoal') return t('goal.ownGoal');
+  if (e.kind === 'unknown') return t('goal.unknown');
   return e.playerName;
 }
 

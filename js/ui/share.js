@@ -1,5 +1,6 @@
-// Share sheet: result card image + Dutch text summary for the parents (e.g. WhatsApp group).
-import { matchSummaryNl, summaryModel } from '../core/summary.js';
+// Share sheet: result card image + text summary for the parents (e.g. WhatsApp group), in the app language.
+import { t } from '../core/i18n.js';
+import { matchSummary, summaryModel } from '../core/summary.js';
 import { log } from '../platform/log.js';
 import { $, toast, twoStep } from './dom.js';
 import { canvasToBlob, renderResultCard } from './result-card.js';
@@ -20,7 +21,7 @@ export function initShare(appRef) {
   $('share-native').addEventListener('click', shareText);
   $('share-image').addEventListener('click', shareImage);
   deleteButton = twoStep($('share-delete'), {
-    confirmLabel: 'Tap again to delete',
+    confirmLabel: () => t('common.tapAgainDelete'),
     onConfirm: () => {
       const fn = onDelete;
       close();
@@ -36,7 +37,7 @@ export function openShare(match = app.state.match, options = {}) {
   onDelete = options.onDelete ?? null;
   deleteButton.disarm();
   $('share-delete').hidden = !onDelete;
-  $('share-text').value = matchSummaryNl(match, team?.name);
+  $('share-text').value = matchSummary(match, team?.name);
   $('share-native').hidden = typeof navigator.share !== 'function';
   $('toast').hidden = true;
   $('share').hidden = false;
@@ -54,7 +55,7 @@ async function renderCard(match, teamName) {
     if (cardUrl) URL.revokeObjectURL(cardUrl);
     cardUrl = URL.createObjectURL(blob);
     const day = new Date(match.createdAt).toISOString().slice(0, 10);
-    cardFile = new File([blob], `uitslag-${day}.png`, { type: 'image/png' });
+    cardFile = new File([blob], `${t('share.filename')}-${day}.png`, { type: 'image/png' });
     img.src = cardUrl;
     img.hidden = false;
     button.disabled = false;
@@ -77,9 +78,9 @@ async function copy() {
     const area = $('share-text');
     area.focus();
     area.select();
-    if (!document.execCommand('copy')) return toast('Select the text and copy it manually');
+    if (!document.execCommand('copy')) return toast(t('toast.copyManual'));
   }
-  toast('Copied. Paste it in WhatsApp');
+  toast(t('toast.copied'));
 }
 
 async function shareText() {
@@ -95,7 +96,7 @@ async function shareImage() {
   a.href = cardUrl;
   a.download = cardFile.name;
   a.click();
-  toast('Image saved');
+  toast(t('toast.imageSaved'));
 }
 
 async function share(data) {
@@ -104,7 +105,7 @@ async function share(data) {
   } catch (e) {
     if (e.name !== 'AbortError') {
       log('share failed', e.message);
-      toast('Sharing failed. Use Copy text instead');
+      toast(t('toast.shareFailed'));
     }
   }
 }

@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setLang } from '../js/core/i18n.js';
 import { addGoal, applyTimerAction, createMatch } from '../js/core/match.js';
-import { initials, matchSummaryNl, summaryModel } from '../js/core/summary.js';
+import { initials, matchSummary, summaryModel } from '../js/core/summary.js';
 
 const MIN = 60_000;
 const haaland = { id: 'p09', name: 'Erling Haaland' };
@@ -26,7 +27,8 @@ function playedMatch(venue) {
 }
 
 test('home match summary in Dutch, home team first', () => {
-  const text = matchSummaryNl(playedMatch('home'), 'SV Sottegem');
+  setLang('nl');
+  const text = matchSummary(playedMatch('home'), 'SV Sottegem');
   assert.equal(text, [
     '⚽ SV Sottegem 4-1 KSV Test',
     'Eindstand · thuiswedstrijd · zaterdag 17 oktober 2026',
@@ -35,15 +37,35 @@ test('home match summary in Dutch, home team first', () => {
     '3′ Erling Haaland (1-0)',
     '15+2′ KSV Test (1-1)',
     '23′ Pedri (2-1)',
-    '56′ Own goal (3-1)',
+    '56′ Eigen doelpunt (3-1)',
     '60′ Erling Haaland (4-1)',
     '',
     'Doelpuntenmakers: Erling Haaland 2, Pedri 1',
   ].join('\n'));
 });
 
+test('summary in English when the app language is English', () => {
+  setLang('en');
+  const text = matchSummary(playedMatch('home'), 'SV Sottegem');
+  assert.equal(text, [
+    '⚽ SV Sottegem 4-1 KSV Test',
+    'Final score · home match · Saturday, 17 October 2026',
+    '',
+    'Goals:',
+    '3′ Erling Haaland (1-0)',
+    '15+2′ KSV Test (1-1)',
+    '23′ Pedri (2-1)',
+    '56′ Own goal (3-1)',
+    '60′ Erling Haaland (4-1)',
+    '',
+    'Scorers: Erling Haaland 2, Pedri 1',
+  ].join('\n'));
+  assert.match(matchSummary(createMatch({ createdAt: CREATED })), /^⚽ Us 0-0 Opponent\nScore so far[\s\S]*No goals\.$/);
+});
+
 test('away match lists the opponent first everywhere', () => {
-  const text = matchSummaryNl(playedMatch('away'), 'SV Sottegem');
+  setLang('nl');
+  const text = matchSummary(playedMatch('away'), 'SV Sottegem');
   assert.match(text, /^⚽ KSV Test 1-4 SV Sottegem\n/);
   assert.match(text, /uitwedstrijd/);
   assert.match(text, /3′ Erling Haaland \(0-1\)/);
@@ -51,6 +73,7 @@ test('away match lists the opponent first everywhere', () => {
 });
 
 test('card model puts goals in home/away columns with running score', () => {
+  setLang('nl');
   const m = summaryModel(playedMatch('away'), 'SV Sottegem');
   assert.equal(m.home.name, 'KSV Test');
   assert.equal(m.away_.name, 'SV Sottegem');
@@ -64,7 +87,7 @@ test('card model puts goals in home/away columns with running score', () => {
     ['60′', 'player', 'Erling Haaland'],
   ]);
   assert.deepEqual(m.timeline.at(-1), { minute: '60′', team: 'us', kind: 'player', playerName: 'Erling Haaland', home: 1, away: 4 });
-  assert.equal(m.statusNl, 'Eindstand');
+  assert.equal(m.status, 'Eindstand');
 });
 
 test('opponent initials for the card', () => {
@@ -76,13 +99,14 @@ test('opponent initials for the card', () => {
 });
 
 test('unfinished match without goals or names', () => {
+  setLang('nl');
   let m = createMatch({ createdAt: CREATED });
   m = applyTimerAction(m, { type: 'start' }, 0);
   m = addGoal(m, { team: 'us', kind: 'unknown' }, { quarter: 1, elapsedMs: MIN, at: 1 });
-  const text = matchSummaryNl(m);
+  const text = matchSummary(m);
   assert.match(text, /^⚽ Wij 1-0 Tegenstander\nTussenstand/);
   assert.match(text, /2′ Wij \(doelpuntenmaker onbekend\) \(1-0\)/);
   assert.doesNotMatch(text, /Stand na elk kwart|Doelpuntenmakers/);
-  const empty = matchSummaryNl(createMatch({ createdAt: CREATED, opponent: 'X' }), 'Y');
+  const empty = matchSummary(createMatch({ createdAt: CREATED, opponent: 'X' }), 'Y');
   assert.match(empty, /Geen doelpunten\./);
 });

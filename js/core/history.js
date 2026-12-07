@@ -1,7 +1,8 @@
 // Match history list (pure): finished matches only, newest first.
 import { isAway, score } from './match.js';
+import { formatDate, t } from './i18n.js';
 
-const NL_DATE = new Intl.DateTimeFormat('nl-BE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const DATE = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
 
 export function historyRows(matches) {
   return matches
@@ -12,8 +13,8 @@ export function historyRows(matches) {
       return {
         id: m.id,
         createdAt: m.createdAt,
-        dateNl: NL_DATE.format(new Date(m.createdAt)),
-        opponent: m.opponent || 'Opponent',
+        date: formatDate(m.createdAt, DATE),
+        opponent: m.opponent || t('common.opponent'),
         venue: isAway(m) ? 'away' : 'home',
         us,
         them,

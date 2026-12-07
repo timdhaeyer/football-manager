@@ -450,19 +450,7 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
 
 /* Settings */
 .card { background: var(--card); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.diag {
-  font-size: 0.75rem;
-  line-height: 1.3;
-  white-space: pre-wrap;
-  word-break: break-word;
-  background: #0b0b0b;
-  padding: 8px;
-  border-radius: 8px;
-  max-height: 50dvh;
-  overflow-y: auto;
-  -webkit-user-select: text;
-  user-select: text;
-}
+.version { text-align: center; font-size: 0.8rem; }
 
 /* iOS ignores the manifest orientation lock, so cover small landscape screens. */
 .rotate { display: none; }

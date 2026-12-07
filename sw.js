@@ -17,6 +17,7 @@ const ASSETS = [
   'js/core/fixture.js',
   'js/core/format.js',
   'js/core/history.js',
+  'js/core/i18n.js',
   'js/core/match.js',
   'js/core/squad.js',
   'js/core/summary.js',

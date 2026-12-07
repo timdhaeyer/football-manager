@@ -1,10 +1,11 @@
 // Pre-match screen: choose which players are in the squad for this match.
 import { todayFixture } from '../core/fixture.js';
+import { formatDate, t } from '../core/i18n.js';
 import { sortPlayers } from '../core/squad.js';
 import { $, confirmDialog, el, playerButton, toast } from './dom.js';
 
-const TIME = new Intl.DateTimeFormat('nl-BE', { hour: '2-digit', minute: '2-digit' });
-const DATE_TIME = new Intl.DateTimeFormat('nl-BE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const TIME = { hour: '2-digit', minute: '2-digit' };
+const DATE_TIME = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
 
 let app;
 let selected = new Set();
@@ -15,8 +16,6 @@ export function initSelection(appRef) {
   app = appRef;
   $('sel-home').addEventListener('click', () => setVenue('home'));
   $('sel-away').addEventListener('click', () => setVenue('away'));
-  $('sel-settings').addEventListener('click', () => app.show('settings'));
-  $('sel-import').addEventListener('click', () => app.show('settings'));
   $('sel-plan-btn').addEventListener('click', () => {
     const today = todayFixture(app.state.fixtures, Date.now());
     if (today) loadFixture(today);
@@ -63,7 +62,7 @@ export function renderSelection() {
   $('sel-team').textContent = app.state.team?.name || '';
   renderPlanBanner();
   $('sel-empty').hidden = players.length > 0;
-  $('sel-count').textContent = players.length ? `${selected.size} of ${players.length} selected` : '';
+  $('sel-count').textContent = players.length ? t('common.selected', { n: selected.size, total: players.length }) : '';
   const list = $('sel-players');
   list.replaceChildren(
     ...players.map((p) =>
@@ -86,22 +85,22 @@ function renderPlanBanner() {
   $('sel-plan').hidden = !f;
   if (!f) return;
   $('sel-plan-text').textContent = loaded
-    ? `Planned: vs ${f.opponent}, ${DATE_TIME.format(f.kickoffAt)}`
-    : `Today: vs ${f.opponent}, ${TIME.format(f.kickoffAt)}`;
+    ? t('sel.planned', { opponent: f.opponent, when: formatDate(f.kickoffAt, DATE_TIME) })
+    : t('sel.today', { opponent: f.opponent, when: formatDate(f.kickoffAt, TIME) });
   $('sel-plan-btn').hidden = Boolean(loaded);
 }
 
 async function start() {
   if (selected.size === 0) {
     const ok = await confirmDialog({
-      title: 'No players selected',
-      message: 'Goals can then only be recorded as "unknown scorer". Start anyway?',
-      ok: 'Start',
+      title: t('sel.noPlayersTitle'),
+      message: t('sel.noPlayersMessage'),
+      ok: t('common.start'),
     });
     if (!ok) return;
   }
   const opponent = $('sel-opponent').value;
   const order = activePlayers().map((p) => p.id).filter((id) => selected.has(id));
   await app.startMatch({ opponent, venue, selection: order, fixtureId });
-  toast(app.state.match.debug ? `Debug match (${app.state.match.debug.speed}×)` : 'Match ready');
+  toast(app.state.match.debug ? t('toast.debugMatch', { speed: app.state.match.debug.speed }) : t('toast.matchReady'));
 }

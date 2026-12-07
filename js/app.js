@@ -3,6 +3,7 @@ import { createClock } from './core/clock.js';
 import { DEFAULT_CONFIG, PHASE, derive, isMissed } from './core/timer.js';
 import { addGoal, applyTimerAction, canRecordGoal, createMatch, goalLabel, lastGoal, undoLastGoal } from './core/match.js';
 import { formatMs, formatShort, matchMinute, quarterClock } from './core/format.js';
+import { DEFAULT_LANG, setLang, t } from './core/i18n.js';
 import { parseSquad } from './core/squad.js';
 import * as store from './platform/store.js';
 import { installErrorHandlers, loadLog, log } from './platform/log.js';
@@ -10,7 +11,7 @@ import { alert as fireAlert, installAudioUnlock, resumeAudio } from './platform/
 import { reacquireWakeLock, setWakeLockWanted } from './platform/wakelock.js';
 import { installLifecycle } from './platform/lifecycle.js';
 import { VERSION } from './version.js';
-import { $, confirmDialog, toast } from './ui/dom.js';
+import { $, applyStaticText, confirmDialog, toast } from './ui/dom.js';
 import { initSelection, renderSelection, resetSelection } from './ui/selection.js';
 import { initLive, invalidateLive, renderLive } from './ui/live.js';
 import { initGoalPicker, openGoalPicker } from './ui/goal-picker.js';
@@ -21,13 +22,14 @@ import { initHistory, renderHistory } from './ui/history.js';
 import { initTeam, renderTeam } from './ui/team.js';
 
 const RENDER_INTERVAL_MS = 200;
-const DEFAULT_SETTINGS = { ...DEFAULT_CONFIG, debugSpeed: 1, debugEpochWall: null };
+const DEFAULT_SETTINGS = { ...DEFAULT_CONFIG, debugSpeed: 1, debugEpochWall: null, lang: DEFAULT_LANG };
 const VIEWS = ['loading', 'selection', 'live', 'settings', 'fixtures', 'history', 'squad'];
 const TAB_VIEWS = ['selection', 'fixtures', 'history', 'squad'];
 const SHEETS = ['picker', 'share', 'fixture-sheet', 'player-sheet'];
 
 const state = {
   view: 'loading',
+  settingsReturn: 'selection',
   settings: { ...DEFAULT_SETTINGS },
   team: null,
   players: [],
@@ -67,6 +69,23 @@ function show(view) {
     tick();
   }
   renderUpdateBanner();
+}
+
+function openSettings() {
+  if (state.view !== 'settings') state.settingsReturn = state.view;
+  show('settings');
+}
+
+// Back from Settings: to the live match if there is one, otherwise to the tab Settings was opened from.
+function closeSettings() {
+  show(state.match ? 'live' : TAB_VIEWS.includes(state.settingsReturn) ? state.settingsReturn : 'selection');
+}
+
+async function setLanguage(lang) {
+  const applied = setLang(lang);
+  applyStaticText();
+  show(state.view);
+  await saveSettings({ lang: applied });
 }
 
 function commit(match) {
@@ -126,35 +145,35 @@ function captureTime() {
 }
 
 function openGoal() {
-  if (!state.match || !canRecordGoal(state.match)) return toast('Start the match first');
+  if (!state.match || !canRecordGoal(state.match)) return toast(t('toast.startFirst'));
   openGoalPicker(captureTime());
 }
 
 function recordGoal(goal, at) {
-  if (!state.match || !canRecordGoal(state.match)) return toast('Start the match first');
+  if (!state.match || !canRecordGoal(state.match)) return toast(t('toast.startFirst'));
   const next = addGoal(state.match, goal, at);
   if (next === state.match) return;
   commit(next);
   const e = next.events.at(-1);
   const when = `${matchMinute(next.config, e.quarter, e.elapsedMs)} (${quarterClock(next.config, e.quarter, e.elapsedMs)})`;
-  toast(e.team === 'them' ? `Opponent goal ${when}` : `GOAL! ${goalLabel(e)} ${when}`);
+  toast(e.team === 'them' ? t('toast.oppGoal', { when }) : t('toast.goal', { who: goalLabel(e), when }));
   log('goal', { team: e.team, kind: e.kind });
   tick();
 }
 
 async function undoGoal() {
   const g = state.match && lastGoal(state.match);
-  if (!g) return toast('No goals to undo');
-  const who = g.team === 'them' ? state.match.opponent || 'Opponent' : goalLabel(g);
+  if (!g) return toast(t('toast.noGoals'));
+  const who = g.team === 'them' ? state.match.opponent || t('common.opponent') : goalLabel(g);
   const ok = await confirmDialog({
-    title: 'Undo last goal?',
+    title: t('undo.title'),
     message: `${matchMinute(state.match.config, g.quarter, g.elapsedMs)} (${quarterClock(state.match.config, g.quarter, g.elapsedMs)}) ${who}`,
-    ok: 'Remove goal',
+    ok: t('undo.ok'),
   });
   if (!ok) return;
   commit(undoLastGoal(state.match).match);
   log('undo goal');
-  toast('Goal removed');
+  toast(t('toast.goalRemoved'));
   tick();
 }
 
@@ -169,7 +188,7 @@ async function closeMatch() {
 }
 
 async function newMatch() {
-  const ok = await confirmDialog({ title: 'New match?', message: 'This match stays saved on this device.', ok: 'New match' });
+  const ok = await confirmDialog({ title: t('newMatch.title'), message: t('newMatch.message'), ok: t('live.newMatch') });
   if (ok) await closeMatch();
 }
 
@@ -178,7 +197,7 @@ async function abandonMatch() {
   commit({ ...state.match, status: 'abandoned' });
   log('match abandoned');
   await closeMatch();
-  toast('Match abandoned');
+  toast(t('toast.abandoned'));
 }
 
 async function importSquadText(text) {
@@ -224,7 +243,7 @@ async function deleteMatch(id) {
 
 async function setDebugSpeed(speed) {
   if (state.match?.status === 'live') {
-    toast('Finish or abandon the current match first');
+    toast(t('toast.finishFirst'));
     return false;
   }
   await saveSettings({ debugSpeed: speed, debugEpochWall: speed > 1 ? Date.now() : null });
@@ -234,7 +253,7 @@ async function setDebugSpeed(speed) {
 }
 
 function testAlert() {
-  fireAlert({ title: 'SUBSTITUTION', detail: 'Test alert' });
+  fireAlert({ title: t('alert.sub'), detail: t('alert.test') });
 }
 
 // ── Render loop: reads the clock, derives state, fires due alerts. Holds no time. ──
@@ -266,14 +285,15 @@ function handleAlerts(d, now) {
   let title;
   let detail;
   if (d.endDue) {
-    title = `END OF Q${q}`;
-    if (d.reminderDue) detail = `Sub reminder (${formatShort(config.reminderAtMs)}) was missed`;
-    else if (missed(d.endLateMs)) detail = `${formatMs(config.quarterMs)} passed ${formatShort(d.endLateMs)} ago`;
-    else detail = `${formatMs(config.quarterMs)} · overtime running`;
+    const length = formatMs(config.quarterMs);
+    title = t('alert.endQ', { q });
+    if (d.reminderDue) detail = t('alert.subMissed', { time: formatShort(config.reminderAtMs) });
+    else if (missed(d.endLateMs)) detail = t('alert.passedAgo', { length, ago: formatShort(d.endLateMs) });
+    else detail = t('alert.overtimeRunning', { length });
   } else {
-    title = 'SUBSTITUTION';
-    detail = `Q${q} · ${formatShort(config.reminderAtMs)}`;
-    if (missed(d.reminderLateMs)) detail += ` · missed by ${formatShort(d.reminderLateMs)}`;
+    title = t('alert.sub');
+    detail = t('alert.subDetail', { q, time: formatShort(config.reminderAtMs) });
+    if (missed(d.reminderLateMs)) detail += t('alert.missedBy', { time: formatShort(d.reminderLateMs) });
   }
   fireAlert({ title, detail });
 }
@@ -337,6 +357,9 @@ async function tryLoadLocalSquad() {
 const app = {
   state,
   show,
+  openSettings,
+  closeSettings,
+  setLanguage,
   startMatch,
   timerAction,
   mainAction,
@@ -370,10 +393,13 @@ async function boot() {
   initHistory(app);
   initTeam(app);
   for (const b of $('tabbar').querySelectorAll('button')) b.addEventListener('click', () => show(b.dataset.view));
+  for (const b of document.querySelectorAll('[data-open-settings]')) b.addEventListener('click', openSettings);
   await loadLog();
   log('boot', { version: VERSION });
 
   state.settings = { ...DEFAULT_SETTINGS, ...(await store.getMeta('settings', {})) };
+  setLang(state.settings.lang);
+  applyStaticText();
   state.team = await store.getMeta('team', null);
   state.players = await store.getPlayers();
   state.lastSelection = await store.getMeta('lastSelection', []);
@@ -420,5 +446,5 @@ boot().catch((e) => {
   log('boot failed', e.message);
   const v = $('view-loading');
   v.hidden = false;
-  v.textContent = `Could not start: ${e.message}`;
+  v.textContent = t('app.bootFailed', { message: e.message });
 });

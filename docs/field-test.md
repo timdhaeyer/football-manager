@@ -8,7 +8,8 @@ and force-quit. Run it in the **installed** app (home screen), **debug speed off
 - A separate stopwatch (or the Clock app on a second phone).
 - Start the app's quarter and the stopwatch at the same moment (one tap with each hand), or film both screens
   so you can read the start offset afterwards. Note the start offset and subtract it from every reading.
-- In the app: *Settings → Diagnostics* lets you check the re-anchor drift after each lock/unlock.
+- The pass criterion below compares the app clock with the stopwatch after each lock/unlock.
+- Run it with the app in English (_Settings → Language_) so the alert texts match the table below.
 
 **Pass criterion:** |app − stopwatch| ≤ 1 s at every checkpoint, with no cumulative drift.
 

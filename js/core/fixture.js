@@ -1,5 +1,6 @@
 // Planned matches (pure). A fixture becomes a match when it is started on match day.
 import { newId } from './match.js';
+import { t } from './i18n.js';
 
 export const FIXTURE_SCHEMA_VERSION = 1;
 export const START_WINDOW_MS = 60 * 60 * 1000;
@@ -20,8 +21,8 @@ export function createFixture({ opponent = '', venue = 'home', kickoffAt = null,
 
 export function validateFixture(f) {
   const errors = [];
-  if (!f.opponent) errors.push('Opponent is missing.');
-  if (!Number.isFinite(f.kickoffAt)) errors.push('Pick a date and kick-off time.');
+  if (!f.opponent) errors.push(t('err.fixtureOpponent'));
+  if (!Number.isFinite(f.kickoffAt)) errors.push(t('err.fixtureKickoff'));
   if (errors.length) throw new FixtureError(errors.join('\n'));
   return f;
 }

@@ -1,4 +1,5 @@
 // Display formatting helpers (pure).
+import { t } from './i18n.js';
 
 export function formatMs(ms) {
   const total = Math.floor(Math.max(0, ms) / 1000);
@@ -22,10 +23,11 @@ export function matchMinute(config, quarter, elapsedMs) {
   return `${base + qMin}+${Math.floor((elapsedMs - config.quarterMs) / 60000) + 1}′`;
 }
 
-// Exact quarter clock with seconds: "Q2 07:12", or "Q1 15:00+1:20" in overtime.
+// Exact quarter clock with seconds: "Q2 07:12", or "Q1 15:00+1:20" in overtime ("K2 07:12" in Dutch).
 export function quarterClock(config, quarter, elapsedMs) {
-  if (elapsedMs < config.quarterMs) return `Q${quarter} ${formatMs(elapsedMs)}`;
-  return `Q${quarter} ${formatMs(config.quarterMs)}+${formatShort(elapsedMs - config.quarterMs)}`;
+  const q = `${t('common.q')}${quarter}`;
+  if (elapsedMs < config.quarterMs) return `${q} ${formatMs(elapsedMs)}`;
+  return `${q} ${formatMs(config.quarterMs)}+${formatShort(elapsedMs - config.quarterMs)}`;
 }
 
 export function parseMinSec(text) {
