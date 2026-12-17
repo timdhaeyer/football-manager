@@ -65,11 +65,15 @@ De hele app verandert mee, ook het wedstrijdverslag voor WhatsApp. Tik op **‹ 
 
 Ook in de Instellingen, onder **Wedstrijdformaat**. De standaardwaarden zijn:
 
-- **Aantal kwarten**: 4
-- **Duur van een kwart**: 15 minuten
-- **Wisselherinnering op**: 7:30 (halverwege elk kwart; `0` zet de herinnering uit)
+- **Aantal periodes**: 4
+- **Duur van een periode**: 15 minuten
+- **Wisselherinnering op**: 7:30 (halverwege elke periode; `0` zet de herinnering uit)
 
 Pas ze enkel aan als het nodig is en tik op **Bewaren**. Wijzigingen gelden vanaf de volgende wedstrijd.
+
+Het wedstrijdscherm noemt de delen naar het aantal dat je kiest: 2 zijn **helften** (_Start 1e helft_, klok **H1**),
+4 zijn **kwarten** (_Start K1_, klok **K1**) en elk ander aantal zijn **periodes** (_Start periode 1_, klok **P1**).
+Een wedstrijd die al begonnen is, houdt zijn eigen namen, ook als je tussendoor de instellingen wijzigt.
 
 ### Geluid testen
 

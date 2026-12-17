@@ -65,11 +65,15 @@ The whole app switches, including the match summary for WhatsApp. Tap **‹ Back
 
 Also in Settings, under **Match format**. The defaults are:
 
-- **Quarters**: 4
-- **Quarter length**: 15 minutes
-- **Substitution reminder at**: 7:30 (halfway through each quarter; `0` switches the reminder off)
+- **Number of periods**: 4
+- **Period length**: 15 minutes
+- **Substitution reminder at**: 7:30 (halfway through each period; `0` switches the reminder off)
 
 Change them only if needed and tap **Save**. Changes apply from the next match.
+
+The match screen names the parts after the number you choose: 2 are **halves** (_Start 1st half_, clock **H1**),
+4 are **quarters** (_Start Q1_, clock **Q1**), and any other number are **periods** (_Start period 1_, clock **P1**).
+A match that has already started keeps its own names, even if you change the settings during it.
 
 ### Sound check
 

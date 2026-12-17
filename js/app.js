@@ -2,8 +2,8 @@
 import { createClock } from './core/clock.js';
 import { DEFAULT_CONFIG, PHASE, derive, isMissed } from './core/timer.js';
 import { addGoal, applyTimerAction, canRecordGoal, createMatch, goalLabel, lastGoal, undoLastGoal } from './core/match.js';
-import { formatMs, formatShort, matchMinute, quarterClock } from './core/format.js';
-import { DEFAULT_LANG, setLang, t } from './core/i18n.js';
+import { formatMs, formatShort, matchMinute, periodText, quarterClock } from './core/format.js';
+import { DEFAULT_LANG, locale, setLang, t } from './core/i18n.js';
 import { parseSquad } from './core/squad.js';
 import { clearCachedCrests, ensureSourceCrest, storeOpponentCrest, storeSourceCrest, teamCrestKey } from './platform/crest.js';
 import { fetchTeamCalendar } from './platform/voetbal-vlaanderen.js';
@@ -405,13 +405,13 @@ function handleAlerts(d, now) {
   let detail;
   if (d.endDue) {
     const length = formatMs(config.quarterMs);
-    title = t('alert.endQ', { q });
+    title = periodText('alert.end', config, q).toLocaleUpperCase(locale());
     if (d.reminderDue) detail = t('alert.subMissed', { time: formatShort(config.reminderAtMs) });
     else if (missed(d.endLateMs)) detail = t('alert.passedAgo', { length, ago: formatShort(d.endLateMs) });
     else detail = t('alert.overtimeRunning', { length });
   } else {
     title = t('alert.sub');
-    detail = t('alert.subDetail', { q, time: formatShort(config.reminderAtMs) });
+    detail = periodText('alert.subDetail', config, q, { time: formatShort(config.reminderAtMs) });
     if (missed(d.reminderLateMs)) detail += t('alert.missedBy', { time: formatShort(d.reminderLateMs) });
   }
   fireAlert({ title, detail });

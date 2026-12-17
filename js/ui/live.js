@@ -1,6 +1,6 @@
 // Live match screen: clock, score, goals, controls. Rendering only reads derived state.
 import { PHASE } from '../core/timer.js';
-import { formatMs, formatShort } from '../core/format.js';
+import { formatMs, formatShort, periodText } from '../core/format.js';
 import { goalList, isAway, lastGoal, scoreboard } from '../core/match.js';
 import { t } from '../core/i18n.js';
 import { wakeLockStatus } from '../platform/wakelock.js';
@@ -23,10 +23,10 @@ export function initLive(appRef) {
 }
 
 const MAIN_LABEL = {
-  [PHASE.IDLE]: () => t('live.startQ', { q: 1 }),
+  [PHASE.IDLE]: (config) => periodText('live.start', config, 1),
   [PHASE.RUNNING]: () => t('live.pause'),
   [PHASE.PAUSED]: () => t('live.resume'),
-  [PHASE.BREAK]: (q) => t('live.startQ', { q: q + 1 }),
+  [PHASE.BREAK]: (config, q) => periodText('live.start', config, q + 1),
   [PHASE.FINISHED]: () => t('live.newMatch'),
 };
 
@@ -46,9 +46,9 @@ export function renderLive(d) {
   const q = Math.max(1, timer.quarter);
   const inPlay = d.phase === PHASE.RUNNING || d.phase === PHASE.PAUSED;
 
-  setText('live-quarter', t('live.quarter', { q, total: config.quarterCount }));
+  setText('live-quarter', periodText('live.period', config, q));
 
-  // Clock: capped at the quarter length, overtime shown separately as "+m:ss".
+  // Clock: capped at the period length, overtime shown separately as "+m:ss".
   const clock = $('live-clock');
   setText('live-clock', formatMs(Math.min(d.elapsedMs, config.quarterMs)));
   clock.classList.toggle('paused', d.phase !== PHASE.RUNNING);
@@ -61,9 +61,9 @@ export function renderLive(d) {
   let statusText = '';
   if (d.phase === PHASE.IDLE) statusText = t('live.ready', { n: config.quarterCount, length: formatMs(config.quarterMs) });
   else if (d.phase === PHASE.PAUSED) statusText = t('live.paused');
-  else if (d.phase === PHASE.BREAK) statusText = t('live.break', { q, time: formatMs(timer.quarterDurationsMs.at(-1) ?? 0) });
+  else if (d.phase === PHASE.BREAK) statusText = periodText('live.break', config, q, { time: formatMs(timer.quarterDurationsMs.at(-1) ?? 0) });
   else if (d.phase === PHASE.FINISHED) statusText = t('live.fullTime');
-  else if (d.isOvertime) statusText = t('live.whistle', { q });
+  else if (d.isOvertime) statusText = periodText('live.whistle', config, q);
   setText('live-status', statusText);
   status.classList.toggle('paused', d.phase === PHASE.PAUSED);
 
@@ -88,7 +88,7 @@ export function renderLive(d) {
 
   // Controls
   const main = $('btn-main');
-  setText('btn-main', MAIN_LABEL[d.phase](q));
+  setText('btn-main', MAIN_LABEL[d.phase](config, q));
   main.classList.toggle('pause', d.phase === PHASE.RUNNING);
   const end = $('btn-end');
   const finished = d.phase === PHASE.FINISHED;
@@ -96,7 +96,7 @@ export function renderLive(d) {
   $('btn-share').hidden = !finished;
   end.classList.toggle('btn-end-hidden', !inPlay);
   end.disabled = !inPlay;
-  if (!endButton.isArmed()) setText('btn-end', d.isLastQuarter ? t('live.endMatch') : t('live.endQ', { q }));
+  if (!endButton.isArmed()) setText('btn-end', d.isLastQuarter ? t('live.endMatch') : periodText('live.end', config, q));
   const canGoal = d.phase !== PHASE.IDLE;
   $('btn-goal').disabled = !canGoal;
   $('btn-opp-goal').disabled = !canGoal;
