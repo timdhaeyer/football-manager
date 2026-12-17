@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in the app doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **don't include children's real names** or other personal data in screenshots or text.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Calendar
+        2. Tap Import fixtures
+        3. ...
+  - type: input
+    id: device
+    attributes:
+      label: Phone and browser
+      placeholder: e.g. iPhone 15, iOS 18, installed app · Pixel 8, Android 15, Chrome
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown at the bottom of Settings.
+      placeholder: e.g. fbb2fc4
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or other details

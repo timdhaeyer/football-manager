@@ -130,7 +130,8 @@ Het beginschermicoon blijft algemeen. Een oude snelkoppeling kan het vorige icoo
 ## 4. Checklist op de wedstrijddag
 
 - 🔋 Opgeladen gsm, of een powerbank: het scherm blijft ongeveer 75 minuten aan.
-- 🔊 Volume omhoog. Op een iPhone klinkt de piep ook met de stilteknop aan (iOS 16.4 of nieuwer).
+- 🔊 Volume omhoog. Op een iPhone klinkt de piep ook met de stilteknop aan (iOS 16.4 of nieuwer). Op Android
+  volgt de piep het mediavolume; zet dat dus ook omhoog.
 - 📱 De app houdt het scherm zelf aan tijdens een wedstrijd. Zet voor de zekerheid de automatische schermvergrendeling uit:
   - iPhone: **Instellingen → Scherm en helderheid → Automatisch vergrendelen → Nooit** (zet het na de wedstrijd terug aan).
   - Android: **Instellingen → Scherm → Time-out scherm** → de langste optie.
