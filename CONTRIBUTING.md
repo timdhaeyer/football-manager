@@ -10,6 +10,9 @@ Thanks for helping! Football Manager is a small, dependency-free web app, so get
 - Every user-facing string needs **both English and Dutch** text in `js/core/i18n.js`. Static HTML text uses
   `data-i18n*` attributes.
 - Keep it simple: no framework, no build step, no backend. The app must keep working offline.
+- Design responsively: use fluid sizes (`clamp()`, `vw`/`dvh`), intrinsic grids and the existing short-screen and
+  container queries rather than rules for specific devices. Check new screens at 320×568, 375×667 (iPhone SE)
+  and a large phone, in English and Dutch (Dutch labels are longer).
 - Update the guides (`docs/guide.md` and `docs/handleiding.md`) when behaviour that parents see changes.
 - Be kind. This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
