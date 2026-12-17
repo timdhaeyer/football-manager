@@ -23,9 +23,27 @@ export function matchMinute(config, quarter, elapsedMs) {
   return `${base + qMin}+${Math.floor((elapsedMs - config.quarterMs) / 60000) + 1}′`;
 }
 
-// Exact quarter clock with seconds: "Q2 07:12", or "Q1 15:00+1:20" in overtime ("K2 07:12" in Dutch).
+// What a match's parts are called, from its own configured count: 2 halves, 4 quarters, otherwise periods.
+export function periodKind(count) {
+  if (count === 2) return 'half';
+  if (count === 4) return 'quarter';
+  return 'period';
+}
+
+// Translate a period-specific string: periodText('live.start', config, 2) → "Start Q2", "Start 2nd half" or "Start period 2".
+export function periodText(key, config, quarter, vars) {
+  return t(`${key}.${periodKind(config.quarterCount)}`, {
+    q: quarter,
+    nth: t(`common.nth${quarter}`),
+    total: config.quarterCount,
+    ...vars,
+  });
+}
+
+// Exact period clock with seconds: "Q2 07:12", or "Q1 15:00+1:20" in overtime ("K2 07:12" in Dutch,
+// "H2 07:12" for halves, "P2 07:12" for other formats).
 export function quarterClock(config, quarter, elapsedMs) {
-  const q = `${t('common.q')}${quarter}`;
+  const q = periodText('clock.mark', config, quarter);
   if (elapsedMs < config.quarterMs) return `${q} ${formatMs(elapsedMs)}`;
   return `${q} ${formatMs(config.quarterMs)}+${formatShort(elapsedMs - config.quarterMs)}`;
 }

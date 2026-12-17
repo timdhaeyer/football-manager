@@ -12,8 +12,9 @@ server. Everything stays on your phone and it works offline.
 
 ## Features
 
-- **Match timer**: quarters of configurable length (default 4 × 15:00) with pause/resume and overtime display.
-- **Substitution reminder**: a beep and a full-screen flash at a time you choose (default 7:30 into each quarter).
+- **Match timer**: halves, quarters or periods of configurable length (default 4 × 15:00) with pause/resume and overtime
+  display.
+- **Substitution reminder**: a beep and a full-screen flash at a time you choose (default 7:30 into each period).
 - **Score and scorers**: tap a player from this match's selection, or record an own goal, an unknown scorer or an
   opponent goal. Undo the last goal if needed.
 - **Match summary** at full time: a result card image and a text version, ready to share (for example in WhatsApp).
