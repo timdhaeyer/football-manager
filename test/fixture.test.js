@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  FixtureError, canStart, createFixture, kickoffFromInputs, kickoffToInputs, splitFixtures, todayFixture, validateFixture,
+  FixtureError, canStart, createFixture, kickoffFromInputs, kickoffToInputs, reconcileImportedFixtures, splitFixtures, todayFixture, validateFixture,
 } from '../js/core/fixture.js';
 
 const local = (y, mo, d, h = 10, mi = 0) => new Date(y, mo - 1, d, h, mi).getTime();
@@ -54,4 +54,46 @@ test('can be started from 1 hour before kick-off until the end of that day', () 
   assert.equal(canStart(f, local(2026, 10, 25, 9, 0)), true);
   assert.equal(canStart(f, local(2026, 10, 25, 12)), true);
   assert.equal(canStart(f, local(2026, 10, 26, 9)), false);
+});
+
+test('refresh updates only source-managed fields, leaves absent and manual fixtures, and never reimports removed fixtures', () => {
+  const planned = (id, opponent = 'Visitors') => ({ voetbalVlaanderenId: id, opponent, venue: 'home', kickoffAt: 200 });
+  const existing = createFixture({ ...planned('1', 'Old name'), id: 'existing', createdAt: 30, selection: ['p1', 'p2'] });
+  const manual = createFixture({ opponent: 'Visitors', kickoffAt: 200, selection: ['p3'] });
+  const absent = createFixture(planned('2'));
+  const incoming = [
+    { ...planned('1'), venue: 'away', kickoffAt: 300 },
+    planned('3'), planned('deleted'), planned('already-started'),
+    { ...planned('past'), kickoffAt: 100 },
+  ];
+  const removed = new Set(['deleted', 'already-started']);
+  const result = reconcileImportedFixtures([manual, existing, absent], incoming, removed, 100);
+  assert.equal(result.added, 1);
+  assert.equal(result.updated, 1);
+  const [updated, added] = result.writes;
+  assert.deepEqual(updated, { ...existing, opponent: 'Visitors', venue: 'away', kickoffAt: 300 });
+  assert.equal(added.voetbalVlaanderenId, '3');
+  assert.deepEqual(added.selection, []);
+  assert.notEqual(added.id, manual.id);
+  assert.deepEqual(reconcileImportedFixtures([manual, updated, absent, added], incoming, removed, 100),
+    { writes: [], added: 0, updated: 0 });
+});
+
+test('refresh adds stable crest lookup identities to previously imported fixtures without changing selections', () => {
+  const incoming = { voetbalVlaanderenId: '9001', opponent: 'Visitors', venue: 'home', kickoffAt: 200 };
+  const existing = createFixture({ ...incoming, selection: ['p1'] });
+  const sourceTeams = { us: '1', them: '2' };
+  const result = reconcileImportedFixtures([existing], [{ ...incoming, sourceTeams }], new Set(), 100);
+  assert.equal(result.updated, 1);
+  assert.deepEqual(result.writes, [{ ...existing, sourceTeams }]);
+});
+
+test('refresh updates a changed opponent crest link and keeps the selection', () => {
+  const sourceTeams = { us: '1', them: '2', themLogo: 'https://img.example.test/old.jpg' };
+  const existing = createFixture({ voetbalVlaanderenId: 'v', opponent: 'X', kickoffAt: 200, selection: ['p1'], sourceTeams });
+  const incoming = [{ voetbalVlaanderenId: 'v', opponent: 'X', venue: 'home', kickoffAt: 200, sourceTeams: { ...sourceTeams, themLogo: 'https://img.example.test/new.jpg' } }];
+  const { writes, updated } = reconcileImportedFixtures([existing], incoming, new Set(), 100);
+  assert.equal(updated, 1);
+  assert.equal(writes[0].sourceTeams.themLogo, 'https://img.example.test/new.jpg');
+  assert.deepEqual(writes[0].selection, ['p1']);
 });

@@ -105,7 +105,7 @@ export function renderLive(d) {
   // Score + goal list only when the events changed.
   if (renderedEvents !== match.events) {
     renderedEvents = match.events;
-    const [left, right] = scoreboard(match, team?.name);
+    const [left, right] = scoreboard(match, match.teamName ?? team?.name);
     setText('score-left', String(left.goals));
     setText('score-right', String(right.goals));
     setText('score-left-name', left.name);

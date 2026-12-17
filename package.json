@@ -2,7 +2,7 @@
   "name": "football-manager",
   "version": "1.0.0",
   "private": true,
-  "description": "Football Manager: sideline match timer and scorer PWA for a U11 football team.",
+  "description": "Football Manager: sideline match timer and scorer PWA for youth football.",
   "type": "module",
   "scripts": {
     "test": "node --test",

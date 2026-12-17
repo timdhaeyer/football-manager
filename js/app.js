@@ -5,6 +5,8 @@ import { addGoal, applyTimerAction, canRecordGoal, createMatch, goalLabel, lastG
 import { formatMs, formatShort, matchMinute, quarterClock } from './core/format.js';
 import { DEFAULT_LANG, setLang, t } from './core/i18n.js';
 import { parseSquad } from './core/squad.js';
+import { clearCachedCrests, ensureSourceCrest, storeOpponentCrest, storeSourceCrest, teamCrestKey } from './platform/crest.js';
+import { fetchTeamCalendar } from './platform/voetbal-vlaanderen.js';
 import * as store from './platform/store.js';
 import { installErrorHandlers, loadLog, log } from './platform/log.js';
 import { alert as fireAlert, installAudioUnlock, resumeAudio } from './platform/alerts.js';
@@ -12,7 +14,7 @@ import { reacquireWakeLock, setWakeLockWanted } from './platform/wakelock.js';
 import { installLifecycle } from './platform/lifecycle.js';
 import { VERSION } from './version.js';
 import { $, applyStaticText, confirmDialog, toast } from './ui/dom.js';
-import { initSelection, renderSelection, resetSelection } from './ui/selection.js';
+import { initSelection, loadFixture, renderSelection, resetSelection } from './ui/selection.js';
 import { initLive, invalidateLive, renderLive } from './ui/live.js';
 import { initGoalPicker, openGoalPicker } from './ui/goal-picker.js';
 import { initSettings, renderSettings } from './ui/settings.js';
@@ -22,7 +24,8 @@ import { initHistory, renderHistory } from './ui/history.js';
 import { initTeam, renderTeam } from './ui/team.js';
 
 const RENDER_INTERVAL_MS = 200;
-const DEFAULT_SETTINGS = { ...DEFAULT_CONFIG, debugSpeed: 1, debugEpochWall: null, lang: DEFAULT_LANG };
+const DEFAULT_SETTINGS = { ...DEFAULT_CONFIG, debugSpeed: 1, debugEpochWall: null, lang: DEFAULT_LANG, appearance: 'system' };
+const systemScheme = matchMedia('(prefers-color-scheme: dark)');
 const VIEWS = ['loading', 'selection', 'live', 'settings', 'fixtures', 'history', 'squad'];
 const TAB_VIEWS = ['selection', 'fixtures', 'history', 'squad'];
 const SHEETS = ['picker', 'share', 'fixture-sheet', 'player-sheet'];
@@ -34,6 +37,8 @@ const state = {
   team: null,
   players: [],
   fixtures: [],
+  voetbalVlaanderenTeam: null,
+  teamCrest: null,
   match: null,
   lastSelection: [],
   clock: createClock(),
@@ -74,6 +79,7 @@ function show(view) {
 function openSettings() {
   if (state.view !== 'settings') state.settingsReturn = state.view;
   show('settings');
+  $('view-settings').querySelector('.scroll').scrollTop = 0;
 }
 
 // Back from Settings: to the live match if there is one, otherwise to the tab Settings was opened from.
@@ -95,10 +101,11 @@ function commit(match) {
   renderUpdateBanner();
 }
 
-async function startMatch({ opponent, venue, selection, fixtureId = null }) {
-  const fixture = fixtureId ? state.fixtures.find((f) => f.id === fixtureId) : null;
+let startingMatch = false;
+
+async function startMatch({ opponent, venue, selection, fixtureId = null, manualOpponentCrest, opponentTeamId }) {
+  if (startingMatch || state.match) return false;
   const debug = debugFromSettings();
-  state.clock = makeClock(debug);
   const { quarterCount, quarterMs, reminderAtMs } = state.settings;
   const match = createMatch({
     createdAt: Date.now(),
@@ -108,14 +115,32 @@ async function startMatch({ opponent, venue, selection, fixtureId = null }) {
     config: { quarterCount, quarterMs, reminderAtMs },
     debug,
   });
-  if (fixture) Object.assign(match, { fixtureId: fixture.id, kickoffAt: fixture.kickoffAt });
-  commit(match);
+  startingMatch = true;
+  try {
+    if (!await store.startMatch(match, selection, fixtureId, {
+      team: state.team, confirmedTeam: state.voetbalVlaanderenTeam, manualOpponentCrest, opponentTeamId,
+    })) {
+      toast(t('fix.notStartable'));
+      return false;
+    }
+  } catch (e) {
+    log('match start failed', e.message);
+    toast(t('fix.startFailed'));
+    return false;
+  } finally {
+    startingMatch = false;
+  }
+  state.clock = makeClock(debug);
+  state.match = match;
+  setWakeLockWanted(true);
   state.lastSelection = selection;
-  await Promise.all([store.setMeta('activeMatchId', match.id), store.setMeta('lastSelection', selection)]);
-  if (fixture) await deleteFixture(fixture.id);
+  if (fixtureId) state.fixtures = state.fixtures.filter((f) => f.id !== fixtureId);
   store.requestPersistence().then((p) => (state.persistence = p));
+  // Best effort and not awaited: the match starts immediately, also offline.
+  storeOpponentCrest(match.sourceTeams?.themLogo).catch((e) => log('opponent crest not stored', e.message));
   log('match created', { debug: debug ? debug.speed : 1, venue: match.venue });
   show('live');
+  return true;
 }
 
 function timerAction(type) {
@@ -135,7 +160,7 @@ function mainAction() {
   else if (phase === PHASE.RUNNING) timerAction('pause');
   else if (phase === PHASE.PAUSED) timerAction('resume');
   else if (phase === PHASE.BREAK) timerAction('startNext');
-  else if (phase === PHASE.FINISHED) newMatch();
+  else if (phase === PHASE.FINISHED) closeMatch();
 }
 
 function captureTime() {
@@ -187,11 +212,6 @@ async function closeMatch() {
   show('selection');
 }
 
-async function newMatch() {
-  const ok = await confirmDialog({ title: t('newMatch.title'), message: t('newMatch.message'), ok: t('live.newMatch') });
-  if (ok) await closeMatch();
-}
-
 async function abandonMatch() {
   if (!state.match) return;
   commit({ ...state.match, status: 'abandoned' });
@@ -205,6 +225,7 @@ async function importSquadText(text) {
   await store.importSquad(parsed);
   state.players = await store.getPlayers();
   state.team = await store.getMeta('team', null);
+  await refreshTeamCrest();
   resetSelection(state.lastSelection);
   log('squad imported', { players: parsed.players.length });
   return parsed;
@@ -213,6 +234,29 @@ async function importSquadText(text) {
 async function saveSettings(patch) {
   state.settings = { ...state.settings, ...patch };
   await store.setMeta('settings', state.settings);
+}
+
+function applyAppearance() {
+  const { appearance } = state.settings;
+  const forced = appearance === 'light' || appearance === 'dark';
+  document.documentElement.dataset.theme = forced ? appearance : systemScheme.matches ? 'dark' : 'light';
+  const meta = $('theme-color');
+  meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  meta.media = forced ? 'all' : 'not all';
+}
+
+async function setAppearance(appearance) {
+  const previous = state.settings.appearance;
+  const saving = saveSettings({ appearance });
+  applyAppearance();
+  try {
+    await saving;
+  } catch (e) {
+    state.settings = { ...state.settings, appearance: previous };
+    applyAppearance();
+    log('appearance save failed', e.message);
+    toast(t('appearance.saveFailed'));
+  }
 }
 
 async function savePlayer(player) {
@@ -224,11 +268,12 @@ async function savePlayer(player) {
 async function saveTeamName(name) {
   await store.saveTeam(name);
   state.team = { name };
+  await refreshTeamCrest();
 }
 
-async function saveFixture(fixture) {
-  await store.saveFixture(fixture);
-  state.fixtures = [...state.fixtures.filter((f) => f.id !== fixture.id), fixture];
+async function saveFixture(fixture, previous) {
+  const saved = await store.saveFixture(fixture, previous);
+  state.fixtures = [...state.fixtures.filter((f) => f.id !== saved.id), saved];
 }
 
 async function deleteFixture(id) {
@@ -236,9 +281,83 @@ async function deleteFixture(id) {
   state.fixtures = state.fixtures.filter((f) => f.id !== id);
 }
 
+async function saveVoetbalVlaanderenTeam(team) {
+  await store.saveVoetbalVlaanderenTeam(team);
+  state.voetbalVlaanderenTeam = team;
+  state.team = await store.getMeta('team', null);
+  await refreshTeamCrest();
+  // Best effort: the team is confirmed even if the crest can't be stored for offline use.
+  await storeSourceCrest(team?.logo).catch((e) => log('team crest not stored', e.message));
+}
+
+let teamCrestRequest = 0;
+
+async function refreshTeamCrest() {
+  const request = ++teamCrestRequest;
+  const key = teamCrestKey(state.team, state.voetbalVlaanderenTeam);
+  state.teamCrest = null;
+  if (state.view === 'selection') renderSelection();
+  const crest = key ? await store.getMeta(`crest:${key}`, null) : null;
+  if (request !== teamCrestRequest) return;
+  state.teamCrest = crest;
+  if (state.view === 'selection') renderSelection();
+}
+
+async function saveTeamCrest(key, blob) {
+  if (key !== teamCrestKey(state.team, state.voetbalVlaanderenTeam) || !key) throw new Error('Configured team changed');
+  await store.setMeta(`crest:${key}`, blob);
+  await refreshTeamCrest();
+}
+
+async function importTeamFixtures() {
+  const teamId = state.voetbalVlaanderenTeam.id;
+  const { fixtures: incoming, teamLogo } = await fetchTeamCalendar(teamId);
+  const { fixtures, added, updated } = await store.importFixtures(teamId, incoming);
+  state.fixtures = fixtures;
+  if (teamLogo) {
+    // Best effort: a missing or changed own crest must not fail an import that already succeeded.
+    try {
+      const team = await store.updateConfirmedTeamLogo(teamId, teamLogo);
+      if (team) state.voetbalVlaanderenTeam = team;
+      if (state.voetbalVlaanderenTeam?.logo === teamLogo) await ensureSourceCrest(teamLogo);
+    } catch (e) {
+      log('team crest not stored', e.message);
+    }
+  }
+  if (state.view === 'fixtures') renderFixtures();
+  if (state.view === 'selection') renderSelection();
+  return { added, updated };
+}
+
 async function deleteMatch(id) {
   await store.deleteMatch(id);
   log('match deleted');
+}
+
+const SEASON_RESET_FLAG = 'fm-season-reset';
+
+// New season: everything is cleared in one IndexedDB transaction (which also records that the cached crest
+// images still need deleting), then the app restarts so no screen keeps the old team, crests or history in
+// memory. The cache cleanup runs at startup and is retried on every start until it succeeds.
+async function resetSeason({ keepPlayers }) {
+  if (state.match?.status === 'live') throw new store.LiveMatchError('A match is in progress');
+  await store.resetSeason({ keepPlayers });
+  log('season reset', { keepPlayers });
+  sessionStorage.setItem(SEASON_RESET_FLAG, '1');
+  location.reload();
+}
+
+// True when no crest cleanup is outstanding.
+async function finishCrestCleanup() {
+  if (!await store.getMeta(store.CREST_CLEANUP_PENDING, false)) return true;
+  try {
+    await clearCachedCrests();
+    await store.setMeta(store.CREST_CLEANUP_PENDING, false);
+    return true;
+  } catch (e) {
+    log('crest caches not cleared', e.message);
+    return false;
+  }
 }
 
 async function setDebugSpeed(speed) {
@@ -370,15 +489,26 @@ const app = {
   abandonMatch,
   importSquadText,
   saveSettings,
+  setAppearance,
   setDebugSpeed,
   testAlert,
   savePlayer,
   saveTeamName,
   saveFixture,
   deleteFixture,
+  saveVoetbalVlaanderenTeam,
+  saveTeamCrest,
+  getOpponentCrest: (id) => store.getMeta(`opponentCrest:vv:${id}`, null),
+  saveOpponentCrest: (id, blob) => store.setMeta(`opponentCrest:vv:${id}`, blob),
+  importTeamFixtures,
+  prepareFixture(fixture) {
+    loadFixture(fixture);
+    show('selection');
+  },
   listMatches: () => store.listMatches(),
   getMatch: (id) => store.getMatch(id),
   deleteMatch,
+  resetSeason,
 };
 
 async function boot() {
@@ -398,13 +528,21 @@ async function boot() {
   log('boot', { version: VERSION });
 
   state.settings = { ...DEFAULT_SETTINGS, ...(await store.getMeta('settings', {})) };
+  systemScheme.addEventListener('change', applyAppearance);
+  applyAppearance();
   setLang(state.settings.lang);
   applyStaticText();
+  const seasonReset = sessionStorage.getItem(SEASON_RESET_FLAG) === '1';
+  sessionStorage.removeItem(SEASON_RESET_FLAG);
+  // Before anything can store a new crest: finish deleting the previous season's cached crest images.
+  const crestsCleared = await finishCrestCleanup();
   state.team = await store.getMeta('team', null);
   state.players = await store.getPlayers();
   state.lastSelection = await store.getMeta('lastSelection', []);
+  state.voetbalVlaanderenTeam = await store.getMeta('voetbalVlaanderenTeam', null);
+  await refreshTeamCrest();
   state.fixtures = await store.getFixtures();
-  if (!state.players.length) await tryLoadLocalSquad();
+  if (!state.players.length && !seasonReset) await tryLoadLocalSquad();
 
   const activeId = await store.getMeta('activeMatchId', null);
   const match = activeId ? await store.getMatch(activeId) : null;
@@ -436,6 +574,8 @@ async function boot() {
   });
 
   show(state.match ? 'live' : 'selection');
+  if (!crestsCleared) toast(t('season.crestsPending'), 6000);
+  else if (seasonReset) toast(t('season.done'));
   setInterval(tick, RENDER_INTERVAL_MS);
 
   store.requestPersistence().then((p) => (state.persistence = p));

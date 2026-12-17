@@ -31,6 +31,10 @@ function row(r) {
   const main = el(
     'button',
     { class: 'btn row-main', type: 'button' },
+    r.opponentLogo ? el('img', {
+      class: 'row-crest', src: r.opponentLogo, alt: '', width: 36, height: 36, referrerPolicy: 'no-referrer',
+      on: { error: (e) => e.target.remove() },
+    }) : null,
     el('span', { class: 'row-text' },
       el('span', { class: 'title', textContent: t('common.vs', { opponent: r.opponent }) }),
       el('span', { class: 'sub', textContent: `${r.date} · ${badges}` }),

@@ -63,7 +63,7 @@ The whole app switches, including the match summary for WhatsApp. Tap **‹ Back
 
 ### Match format
 
-Also in Settings, under **Match format**. The defaults fit our team:
+Also in Settings, under **Match format**. The defaults are:
 
 - **Quarters**: 4
 - **Quarter length**: 15 minutes
@@ -73,7 +73,7 @@ Change them only if needed and tap **Save**. Changes apply from the next match.
 
 ### Sound check
 
-Scroll down in Settings and tap **Test beep + flash** once. You should hear a beep and see a yellow full-screen
+Scroll down in Settings and tap **Test beep + flash** once. You should hear a beep and see a high-contrast full-screen
 flash. This also "unlocks" the sound on iPhone. Turn the volume up.
 
 ### Your squad
@@ -98,14 +98,31 @@ You can prepare matches in advance so that on match day you only need one tap.
 
 1. Go to the **Calendar** tab → **+ Plan match**.
 2. Fill in the **Opponent**, **Home** or **Away**, the **Date** and the **Kick-off** time.
-3. Tap the players who will play (yellow = selected). **All** and **None** help.
+3. Tap the players who will play (highlighted = selected). **All** and **None** help.
 4. Tap **Save**.
 
 <img src="guide-img/en/05-plan-match.jpg" width="260" alt="Plan match"> <img src="guide-img/en/06-calendar.jpg" width="260" alt="Calendar with a planned match">
 
 - Tap a planned match to edit or **Delete** it (tap Delete twice to confirm).
-- From **1 hour before kick-off**, a **Start** button appears next to the match. It opens the match immediately.
+- From **1 hour before kick-off**, a **Start** button appears next to a manually planned match. It opens the match immediately.
 - Planned matches from earlier days that were never started appear under _Past, never started_.
+
+### Import Voetbal Vlaanderen fixtures
+
+1. In **Settings → Voetbal Vlaanderen fixtures**, paste your team page link or enter the numeric team ID. Tap **Find team**, check the club and team, then tap **Confirm team**. The app remembers your team on this device and uses its club and team name as the **Team name** in the Squad tab. You can still rename it there; importing fixtures later won't overwrite your change. Players are not imported.
+2. In **Calendar**, tap **Import fixtures** to add all future scheduled matches. New fixtures have no players selected. From one hour before kick-off, **Select players** opens the Match tab so you can pick your players before starting.
+
+Tap **Import fixtures** again to refresh opponents, home/away and kick-off times without changing saved player selections or manual matches. The import does not delete fixtures missing from the source or restore fixtures you deleted or started. Check the official calendar for cancellations. Importing needs an internet connection; the saved calendar and manual planning still work offline.
+
+### Appearance and team crests
+
+**Settings → Appearance** follows your phone in **System** mode. Choose **Light** or **Dark** to override it. The shared result image keeps the same colors in all three modes.
+
+When you confirm a Voetbal Vlaanderen team, the app saves that team's crest on your device. If you confirmed your team before crests were supported, tap **Import fixtures** once to add your team's crest and your opponents' crests. It shows in Settings and in the Match tab header, also offline. That crest can't be put on the shared result image, so choose your own image for that. Imported matches also show the opponent's crest on the Match tab before kick-off. The app saves it when the match starts, so it stays next to that match in History, also offline.
+
+After confirming a team or naming your squad, use **Settings → Team crest** to give your Match tab header and new result cards an image. Before starting from the **Match** tab, open **Opponent crest (optional)** to choose the other side's image. The fixture service's crests aren't available for sharing, so choose a PNG, JPEG or WebP (up to 5 MB) that you have permission to share. Images stay on your device until you share a result. The card uses initials for any missing crest and keeps the images saved at the start of the match. For a Voetbal Vlaanderen team, the match summary shows the fixture service's crests on top of the card on screen, so a screenshot includes them; **Share image** still sends the card with initials (or your uploaded crests).
+
+The Home Screen icon stays generic. An old shortcut may still show its previous icon. Updating does not clear your squad or history. For a new season, use **Settings → New season** (see Good to know). To remove everything from this device, including preferences, clear the app's site data.
 
 ---
 
@@ -123,7 +140,7 @@ You can prepare matches in advance so that on match day you only need one tap.
 
 ## 5. Start a match
 
-**From the Calendar:** tap **Start** next to today's match (see above). Done.
+**From the Calendar:** tap **Start** next to today's manually planned match, or **Select players** for an imported fixture and start from the Match tab.
 
 **From the Match tab:** if a match is planned for today, a banner shows it. Tap **Load** to fill in the opponent,
 home/away and the selection. You can still change anything.
@@ -162,7 +179,7 @@ The scoreboard always shows the home team first (left). A **HOME** / **AWAY** ba
 
 ### Substitution reminder
 
-At **7:30** in each quarter, the phone beeps and the screen flashes yellow: **SUBSTITUTION**. Tap the screen to
+At **7:30** in each quarter, the phone beeps and the screen flashes: **SUBSTITUTION**. Tap the screen to
 close it, or wait a few seconds. The badge at the top changes from _Sub at 7:30_ to _Sub ✓ 7:30_.
 
 <img src="guide-img/en/12-substitution.jpg" width="260" alt="Substitution alert">
@@ -231,4 +248,9 @@ The **History** tab lists all finished matches, newest first, with the score.
   **Reload**. This never happens during a live match.
 - **No sound?** Check the volume, and do _Settings → Test beep + flash_ once after opening the app.
 - **Debug** in Settings is for testing only: leave it on _Off (real time)_.
+- **New season?** At the bottom of Settings, under **New season**, choose **Keep the players** or **Clear the
+  squad**, tap **Reset for new season** and confirm with **Delete and reset**. This deletes all match history,
+  planned and imported matches, the Voetbal Vlaanderen team, the team name and all crests; there is no undo.
+  Language, appearance and match format stay. You can then confirm the new team and import its fixtures. During a
+  live match the button is disabled: finish or abandon the match first.
 - The tabs at the bottom are hidden during a match, so you cannot leave the match screen by accident.

@@ -32,26 +32,29 @@ export function initShare(appRef) {
 
 // From history: pass the stored match and an onDelete handler.
 export function openShare(match = app.state.match, options = {}) {
-  const { team } = app.state;
   if (!match) return;
   onDelete = options.onDelete ?? null;
   deleteButton.disarm();
   $('share-delete').hidden = !onDelete;
-  $('share-text').value = matchSummary(match, team?.name);
+  $('share-text').value = matchSummary(match);
   $('share-native').hidden = typeof navigator.share !== 'function';
   $('toast').hidden = true;
   $('share').hidden = false;
-  renderCard(match, team?.name);
+  renderCard(match);
 }
 
-async function renderCard(match, teamName) {
+async function renderCard(match) {
   const seq = ++renderSeq;
   const img = $('share-card');
   const button = $('share-image');
   button.disabled = true;
+  img.hidden = true;
+  showSourceCrests([], {});
   try {
-    const blob = await canvasToBlob(await renderResultCard(summaryModel(match, teamName)));
-    if (seq !== renderSeq || !blob) return;
+    const canvas = await renderResultCard(summaryModel(match));
+    const blob = await canvasToBlob(canvas);
+    if (seq !== renderSeq) return;
+    if (!blob) throw new Error('Could not encode result card');
     if (cardUrl) URL.revokeObjectURL(cardUrl);
     cardUrl = URL.createObjectURL(blob);
     const day = new Date(match.createdAt).toISOString().slice(0, 10);
@@ -59,14 +62,48 @@ async function renderCard(match, teamName) {
     img.src = cardUrl;
     img.hidden = false;
     button.disabled = false;
+    showSourceCrests(canvas.tiles, sourceCrestUrls(match));
   } catch (e) {
+    if (seq !== renderSeq) return;
     log('card render failed', e.message);
-    img.hidden = true;
+    toast(t('toast.imageFailed'));
   }
 }
 
 function close() {
   $('share').hidden = true;
+}
+
+// Voetbal Vlaanderen crests for a match. Saved with the match at kick-off; older matches only match by team ID.
+function sourceCrestUrls(match) {
+  const source = match.sourceTeams;
+  const confirmed = app.state.voetbalVlaanderenTeam;
+  const us = match.crestUrls?.us ?? (source?.us && source.us === confirmed?.id ? confirmed.logo : null);
+  const them = match.crestUrls?.them ?? source?.themLogo
+    ?? (source?.them ? app.state.fixtures.find((f) => f.sourceTeams?.them === source.them && f.sourceTeams.themLogo)?.sourceTeams.themLogo : null);
+  return { us: us ?? null, them: them ?? null };
+}
+
+// Shown over the card on screen only: the image host doesn't allow drawing these into the shared PNG.
+function showSourceCrests(tiles, urls) {
+  [0, 1].forEach((i) => {
+    const crest = $(`share-crest-${i}`);
+    const tile = tiles[i];
+    const url = tile && !tile.drawn ? urls[tile.mine ? 'us' : 'them'] : null;
+    crest.onerror = () => { crest.hidden = true; };
+    if (!url) {
+      crest.hidden = true;
+      crest.removeAttribute('src');
+      return;
+    }
+    const inner = (f) => `calc(2px + (100% - 4px) * ${f})`;
+    Object.assign(crest.style, {
+      left: inner(tile.x), top: inner(tile.y),
+      width: `calc((100% - 4px) * ${tile.size})`, aspectRatio: '1', padding: `calc((100% - 4px) * ${tile.pad})`,
+    });
+    crest.src = url;
+    crest.hidden = false;
+  });
 }
 
 async function copy() {

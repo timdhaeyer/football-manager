@@ -15,15 +15,13 @@ function walk(dir) {
   });
 }
 
-const EXCLUDED = new Set(['icons/club-logo-source.png']);
-
 test('every precached asset exists', () => {
   for (const a of assets.filter((a) => a !== './')) assert.ok(existsSync(join(root, a)), `missing: ${a}`);
 });
 
 test('every app file is precached (offline completeness)', () => {
   const files = [...walk(join(root, 'js')), ...walk(join(root, 'css')), ...walk(join(root, 'icons')), ...walk(join(root, 'fonts'))]
-    .filter((f) => !EXCLUDED.has(f) && !f.endsWith('.txt'));
+    .filter((f) => !f.endsWith('.txt'));
   for (const f of files) assert.ok(assets.includes(f), `not in sw.js ASSETS: ${f}`);
 });
 

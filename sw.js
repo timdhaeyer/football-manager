@@ -23,9 +23,11 @@ const ASSETS = [
   'js/core/summary.js',
   'js/core/timer.js',
   'js/platform/alerts.js',
+  'js/platform/crest.js',
   'js/platform/lifecycle.js',
   'js/platform/log.js',
   'js/platform/store.js',
+  'js/platform/voetbal-vlaanderen.js',
   'js/platform/wakelock.js',
   'js/ui/dom.js',
   'js/ui/fixtures.js',
@@ -39,7 +41,6 @@ const ASSETS = [
   'js/ui/team.js',
   'js/vendor/idb.js',
   'icons/apple-touch-icon-180.png',
-  'icons/club-logo.png',
   'icons/favicon-64.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -64,7 +65,16 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
+  if (new URL(request.url).origin !== self.location.origin) {
+    // Voetbal Vlaanderen crests (see js/platform/crest.js), so they still show offline.
+    if (request.destination === 'image') {
+      event.respondWith(caches.match(request.url, { cacheName: 'team-crest' })
+        .then((r) => r || caches.match(request.url, { cacheName: 'opponent-crests' }))
+        .then((r) => r || fetch(request)));
+    }
+    return;
+  }
   if (request.mode === 'navigate') {
     event.respondWith(caches.match('index.html', { cacheName: CACHE }).then((r) => r || fetch(request)));
     return;

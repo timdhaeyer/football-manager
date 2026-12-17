@@ -63,7 +63,7 @@ De hele app verandert mee, ook het wedstrijdverslag voor WhatsApp. Tik op **‹ 
 
 ### Wedstrijdformaat
 
-Ook in de Instellingen, onder **Wedstrijdformaat**. De standaardwaarden passen bij onze ploeg:
+Ook in de Instellingen, onder **Wedstrijdformaat**. De standaardwaarden zijn:
 
 - **Aantal kwarten**: 4
 - **Duur van een kwart**: 15 minuten
@@ -74,7 +74,7 @@ Pas ze enkel aan als het nodig is en tik op **Bewaren**. Wijzigingen gelden vana
 ### Geluid testen
 
 Scrol verder in de Instellingen en tik één keer op **Test piep + flits**. Je hoort een piep en het scherm flitst
-geel. Zo wordt het geluid op een iPhone ook "vrijgegeven". Zet het volume hoger.
+met sterk contrast. Zo wordt het geluid op een iPhone ook "vrijgegeven". Zet het volume hoger.
 
 ### Je ploeg
 
@@ -99,14 +99,31 @@ Je kunt wedstrijden op voorhand klaarzetten, zodat je op de wedstrijddag maar é
 
 1. Ga naar het tabblad **Kalender** → **+ Wedstrijd plannen**.
 2. Vul de **Tegenstander** in, kies **Thuis** of **Uit**, en vul de **Datum** en het uur van de **Aftrap** in.
-3. Tik op de spelers die meespelen (geel = geselecteerd). **Alle** en **Geen** helpen daarbij.
+3. Tik op de spelers die meespelen (gemarkeerd = geselecteerd). **Alle** en **Geen** helpen daarbij.
 4. Tik op **Bewaren**.
 
 <img src="guide-img/nl/05-plan-match.jpg" width="260" alt="Wedstrijd plannen"> <img src="guide-img/nl/06-calendar.jpg" width="260" alt="Kalender met een geplande wedstrijd">
 
 - Tik op een geplande wedstrijd om ze aan te passen of te **Verwijderen** (tik twee keer op Verwijderen om te bevestigen).
-- Vanaf **1 uur voor de aftrap** verschijnt er een knop **Start** naast de wedstrijd. Die opent de wedstrijd meteen.
+- Vanaf **1 uur voor de aftrap** verschijnt er een knop **Start** naast een handmatig geplande wedstrijd. Die opent de wedstrijd meteen.
 - Geplande wedstrijden van vorige dagen die nooit gestart zijn, staan onder _Voorbij, nooit gestart_.
+
+### Wedstrijden van Voetbal Vlaanderen importeren
+
+1. Plak bij **Instellingen → Wedstrijden van Voetbal Vlaanderen** de link naar je ploegpagina of voer de numerieke ploeg-ID in. Tik op **Ploeg zoeken**, controleer de club en ploeg en tik op **Ploeg bevestigen**. De app onthoudt je ploeg op dit toestel en gebruikt de club- en ploegnaam als **Ploegnaam** in het tabblad Ploeg. Je kunt die daar nog aanpassen; later wedstrijden importeren overschrijft je wijziging niet. Spelers worden niet geïmporteerd.
+2. Tik in de **Kalender** op **Wedstrijden importeren** om alle toekomstige geplande wedstrijden toe te voegen. Bij nieuwe wedstrijden is nog geen enkele speler geselecteerd. Vanaf één uur voor de aftrap opent **Spelers kiezen** het tabblad Wedstrijd, waar je de spelers kunt kiezen voor je start.
+
+Tik opnieuw op **Wedstrijden importeren** om de tegenstander, thuis/uit en de aftraptijd bij te werken. Bewaarde spelersselecties en handmatig geplande wedstrijden blijven behouden. De import verwijdert geen wedstrijden die niet meer in de bron staan en haalt verwijderde of gestarte wedstrijden niet terug. Controleer afgelastingen in de officiële kalender. Voor de import heb je internet nodig; je bewaarde kalender en handmatig plannen werken ook offline.
+
+### Weergave en ploeglogo's
+
+**Instellingen → Weergave** volgt je gsm met **Systeem**. Kies **Licht** of **Donker** om af te wijken. De gedeelde resultaatkaart houdt in elke stand dezelfde kleuren.
+
+Bevestig je een ploeg van Voetbal Vlaanderen, dan bewaart de app het logo van die ploeg op je toestel. Heb je je ploeg bevestigd voordat logo's werden ondersteund, tik dan één keer op **Wedstrijden importeren** om het logo van je ploeg en die van je tegenstanders toe te voegen. Je ziet het in de Instellingen en bovenaan het tabblad Wedstrijd, ook offline. Dat logo kan niet op de gedeelde resultaatkaart; kies daarvoor zelf een afbeelding. Bij geïmporteerde wedstrijden zie je vóór de aftrap ook het logo van de tegenstander op het tabblad Wedstrijd. De app bewaart het bij de start van de wedstrijd, zodat het ook offline naast die wedstrijd in de Historiek staat.
+
+Bevestig je ploeg of geef ze een naam. Kies dan bij **Instellingen → Ploeglogo** een afbeelding voor het tabblad Wedstrijd en nieuwe resultaatkaarten. Open vóór de start op het tabblad **Wedstrijd** de optie **Logo van de tegenstander (optioneel)** om ook voor de andere ploeg een afbeelding te kiezen. De logo's van de wedstrijddienst kunnen niet worden gedeeld. Kies daarom een PNG-, JPEG- of WebP-bestand (max. 5 MB) dat je mag delen. Afbeeldingen blijven op je toestel tot je een resultaat deelt. Ontbreekt een logo, dan toont de kaart initialen. De kaart behoudt de logo's die bij de start van de wedstrijd werden vastgelegd. Voor een Voetbal Vlaanderen-ploeg toont het wedstrijdoverzicht de logo's van de wedstrijddienst bovenop de kaart op het scherm, zodat een screenshot ze bevat; **Afbeelding delen** verstuurt de kaart nog steeds met initialen (of je eigen logo's).
+
+Het beginschermicoon blijft algemeen. Een oude snelkoppeling kan het vorige icoon nog tonen. Een update wist je ploeg of geschiedenis niet. Voor een nieuw seizoen gebruik je **Instellingen → Nieuw seizoen** (zie Goed om te weten). Wil je alles van dit toestel verwijderen, ook je voorkeuren, wis dan de sitegegevens van de app.
 
 ---
 
@@ -124,7 +141,7 @@ Je kunt wedstrijden op voorhand klaarzetten, zodat je op de wedstrijddag maar é
 
 ## 5. Een wedstrijd starten
 
-**Vanuit de Kalender:** tik op **Start** naast de wedstrijd van vandaag (zie hierboven). Klaar.
+**Vanuit de Kalender:** tik op **Start** naast een handmatig geplande wedstrijd van vandaag, of tik bij een geïmporteerde wedstrijd op **Spelers kiezen** en start vanuit het tabblad Wedstrijd.
 
 **Vanuit het tabblad Wedstrijd:** staat er vandaag een wedstrijd gepland, dan zie je die in een balk bovenaan.
 Tik op **Laden** om de tegenstander, thuis/uit en de selectie in te vullen. Je kunt daarna nog alles aanpassen.
@@ -163,7 +180,7 @@ Het scorebord toont altijd eerst de thuisploeg (links). Bovenaan staat een label
 
 ### Wisselherinnering
 
-Op **7:30** in elk kwart piept de gsm en flitst het scherm geel: **WISSEL**. Tik op het scherm om het te sluiten,
+Op **7:30** in elk kwart piept de gsm en flitst het scherm: **WISSEL**. Tik op het scherm om het te sluiten,
 of wacht een paar seconden. Het label bovenaan verandert van _Wissel om 7:30_ naar _Wissel ✓ 7:30_.
 
 <img src="guide-img/nl/12-substitution.jpg" width="260" alt="Wisselmelding">
@@ -234,4 +251,10 @@ Het tabblad **Historiek** toont alle gespeelde wedstrijden met de score, de nieu
   **Herladen**. Dat gebeurt nooit tijdens een lopende wedstrijd.
 - **Geen geluid?** Controleer het volume en doe na het openen van de app één keer _Instellingen → Test piep + flits_.
 - **Debug** in de Instellingen is enkel om te testen: laat dat op _Uit (echte tijd)_.
+- **Nieuw seizoen?** Kies onderaan de Instellingen bij **Nieuw seizoen** voor **Spelers behouden** of **Ploeg
+  leegmaken**, tik op **Opnieuw beginnen voor nieuw seizoen** en bevestig met **Wissen en opnieuw beginnen**. Dit wist
+  alle wedstrijdhistoriek, geplande en geïmporteerde wedstrijden, de Voetbal Vlaanderen-ploeg, de ploegnaam en alle
+  logo's; dit kan niet ongedaan worden gemaakt. Taal, weergave en wedstrijdformaat blijven bewaard. Daarna kun je de
+  nieuwe ploeg bevestigen en haar wedstrijden importeren. Tijdens een lopende wedstrijd kan het niet: beëindig of stop
+  eerst de wedstrijd.
 - De tabbladen onderaan verdwijnen tijdens een wedstrijd, zodat je het wedstrijdscherm niet per ongeluk verlaat.

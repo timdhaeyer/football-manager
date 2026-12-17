@@ -4,7 +4,7 @@
 // Needs Microsoft Edge (Windows default). Uses a fake squad and blocks squad.json, so real names never appear.
 // Playwright's fake clock fast-forwards the match at real speed, so no DEBUG badge is shown.
 import { spawn } from 'node:child_process';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
@@ -17,10 +17,10 @@ const TEXT = {
   nl: { team: 'FC Voorbeeld U11', opponent: 'KFC Rivalen', locale: 'nl-BE' },
 };
 const PLAYERS = [
-  ['Thibaut Courtois', 1], ['Virgil van Dijk', 2], ['Rúben Dias', 3], ['William Saliba', 4], ['Joshua Kimmich', 5],
-  ['Rodri', 6], ['Lamine Yamal', 7], ['Pedri', 8], ['Erling Haaland', 9], ['Florian Wirtz', 10], ['Kylian Mbappé', 11],
+  ['Jamie Brook', 1], ['Sam Linden', 2], ['Robin Fields', 3], ['Charlie Vale', 4], ['Alex Reed', 5],
+  ['Dani Birch', 6], ['Ellis Stone', 7], ['Jules Rivers', 8], ['Taylor Moss', 9], ['Kim Dale', 10], ['Noa Hill', 11],
 ];
-const NEW_PLAYER = ['Jude Bellingham', 12];
+const NEW_PLAYER = ['Ari Meadow', 12];
 
 function startServer() {
   const server = spawn(process.execPath, ['tools/serve.mjs'], { cwd: root, env: { ...process.env, PORT: String(PORT) } });
@@ -33,13 +33,13 @@ function startServer() {
 async function shoot(lang, browser) {
   const { team, opponent, locale } = TEXT[lang];
   const dir = `${root}docs/guide-img/${lang}`;
-  rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
 
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     locale,
+    colorScheme: 'dark',
     timezoneId: 'Europe/Brussels',
   });
   // Pretend the screen wake lock works (headless browsers refuse it, which shows a warning badge).
@@ -98,7 +98,7 @@ async function shoot(lang, browser) {
   await page.fill('#fx-date', '2026-10-17');
   await page.fill('#fx-time', '10:00');
   await page.click('#fx-all');
-  await clickPlayer('#fx-players', 'Rodri');
+  await clickPlayer('#fx-players', 'Dani Birch');
   await snap('05-plan-match');
   await page.click('#fx-save');
   await clearToast();
@@ -124,7 +124,7 @@ async function shoot(lang, browser) {
   await playTo(3 * MIN + 12_000);
   await page.click('#btn-goal');
   await snap('10-goal-picker');
-  await clickPlayer('#picker-players', 'Haaland');
+  await clickPlayer('#picker-players', 'Taylor Moss');
   await snap('11-goal-toast', { toast: true });
   await clearToast();
   await playTo(6 * MIN + 40_000);
@@ -135,7 +135,7 @@ async function shoot(lang, browser) {
   await wait(5000);
   await playTo(10 * MIN + 5000);
   await page.click('#btn-goal');
-  await clickPlayer('#picker-players', 'Pedri');
+  await clickPlayer('#picker-players', 'Jules Rivers');
   await clearToast();
   await snap('13-running');
   await playTo(15 * MIN + 35_000);
@@ -163,7 +163,6 @@ async function shoot(lang, browser) {
   await snap('16-summary');
   await page.click('#share-close');
   await page.click('#btn-main');
-  await page.click('#dialog-ok');
 
   // History
   await page.click('#tabbar [data-view="history"]');

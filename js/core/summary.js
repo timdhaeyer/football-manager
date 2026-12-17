@@ -13,12 +13,12 @@ export function initials(name) {
 }
 
 export function summaryModel(match, teamName = '') {
-  const usName = teamName || t('common.us');
+  const usName = (match.teamName ?? teamName) || t('common.us');
   const themName = match.opponent || t('common.opponent');
   const away = isAway(match);
   const s = score(match);
-  const us = { name: usName, score: s.us, mine: true, goals: [] };
-  const them = { name: themName, score: s.them, mine: false, goals: [] };
+  const us = { name: usName, score: s.us, mine: true, goals: [], crest: match.crests?.us };
+  const them = { name: themName, score: s.them, mine: false, goals: [], crest: match.crests?.them };
   const [home, awaySide] = away ? [them, us] : [us, them];
   const toHomeAway = (u, th) => (away ? { home: th, away: u } : { home: u, away: th });
 

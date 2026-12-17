@@ -7,7 +7,7 @@ export const START_WINDOW_MS = 60 * 60 * 1000;
 
 export class FixtureError extends Error {}
 
-export function createFixture({ opponent = '', venue = 'home', kickoffAt = null, selection = [], createdAt = Date.now(), id = newId('f_') }) {
+export function createFixture({ opponent = '', venue = 'home', kickoffAt = null, selection = [], createdAt = Date.now(), id = newId('f_'), voetbalVlaanderenId, sourceTeams }) {
   return {
     id,
     schemaVersion: FIXTURE_SCHEMA_VERSION,
@@ -16,7 +16,30 @@ export function createFixture({ opponent = '', venue = 'home', kickoffAt = null,
     venue: venue === 'away' ? 'away' : 'home',
     kickoffAt,
     selection: [...selection],
+    ...(voetbalVlaanderenId ? { voetbalVlaanderenId } : {}),
+    ...(sourceTeams ? { sourceTeams } : {}),
   };
+}
+
+export function reconcileImportedFixtures(existing, incoming, removed, now) {
+  const bySourceId = new Map(existing.filter((f) => f.voetbalVlaanderenId).map((f) => [f.voetbalVlaanderenId, f]));
+  let added = 0;
+  let updated = 0;
+  const writes = [];
+  for (const source of incoming) {
+    if (removed.has(source.voetbalVlaanderenId) || source.kickoffAt <= now) continue;
+    const previous = bySourceId.get(source.voetbalVlaanderenId);
+    if (!previous) {
+      writes.push(createFixture({ ...source, createdAt: now }));
+      added++;
+    } else if (previous.opponent !== source.opponent || previous.venue !== source.venue || previous.kickoffAt !== source.kickoffAt
+      || previous.sourceTeams?.us !== source.sourceTeams?.us || previous.sourceTeams?.them !== source.sourceTeams?.them
+      || previous.sourceTeams?.themLogo !== source.sourceTeams?.themLogo) {
+      writes.push({ ...previous, ...source });
+      updated++;
+    }
+  }
+  return { writes, added, updated };
 }
 
 export function validateFixture(f) {

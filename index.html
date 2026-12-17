@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Football Manager</title>
   <meta name="description" content="Sideline match timer and scorer for a youth football team.">
-  <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark">
+  <meta id="theme-color" name="theme-color" content="#f6f6f6" media="not all">
+  <meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f6f6" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="light dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Football">
@@ -16,6 +18,7 @@
   <link rel="icon" href="icons/favicon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
   <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';</script>
   <link rel="stylesheet" href="css/app.css">
   <script type="module" src="js/app.js"></script>
 </head>
@@ -29,8 +32,8 @@
     <!-- Match selection -->
     <section id="view-selection" class="view" hidden>
       <header class="bar">
-        <img class="club-logo" src="icons/club-logo.png" alt="" width="30" height="56">
-        <h1>Football Manager</h1>
+        <img id="sel-logo" class="team-logo" src="icons/icon-192.png" alt="" width="44" height="44" referrerpolicy="no-referrer">
+        <h1 data-i18n="tab.match">Match</h1>
         <button id="sel-settings" class="icon-btn" data-open-settings data-i18n-aria-label="common.settings" aria-label="Settings">⚙︎</button>
       </header>
       <div class="scroll">
@@ -43,6 +46,13 @@
           <span data-i18n="common.opponent">Opponent</span>
           <input id="sel-opponent" type="text" autocomplete="off" autocapitalize="words" data-i18n-placeholder="common.optional" placeholder="Optional">
         </label>
+        <img id="sel-opp-logo" class="team-logo" alt="" width="44" height="44" referrerpolicy="no-referrer" hidden>
+        <details class="crest-options">
+          <summary data-i18n="crest.opponent">Opponent crest (optional)</summary>
+          <label class="btn btn-small btn-secondary file-btn"><span data-i18n="crest.choose">Choose image…</span><input id="sel-crest-file" class="crest-input" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <button id="sel-crest-remove" class="btn btn-small" type="button" data-i18n="crest.remove" hidden>Remove crest</button>
+          <p id="sel-crest-status" class="muted" role="status" hidden></p>
+        </details>
         <div class="field">
           <span data-i18n="common.venue">Venue</span>
           <div class="segmented" role="group" data-i18n-aria-label="common.venue" aria-label="Venue">
@@ -73,6 +83,7 @@
         <button id="fix-settings" class="icon-btn" data-open-settings data-i18n-aria-label="common.settings" aria-label="Settings">⚙︎</button>
       </header>
       <div class="scroll">
+        <p id="fix-import-status" class="muted" role="status" hidden></p>
         <ul id="fix-list" class="rows"></ul>
         <p id="fix-empty" class="muted empty" data-i18n="fix.empty">No planned matches.</p>
         <h3 id="fix-past-title" hidden data-i18n="fix.past">Past, never started</h3>
@@ -80,6 +91,7 @@
       </div>
       <footer class="actions">
         <button id="fix-add" class="btn btn-primary" data-i18n="fix.add">+ Plan match</button>
+        <button id="fix-import" class="btn btn-secondary" type="button" data-i18n="vv.import" hidden>Import fixtures</button>
       </footer>
     </section>
 
@@ -160,6 +172,16 @@
         </section>
 
         <section class="card">
+          <label class="field"><span data-i18n="appearance.label">Appearance</span>
+            <select id="set-appearance">
+              <option value="system" data-i18n="appearance.system">System</option>
+              <option value="light" data-i18n="appearance.light">Light</option>
+              <option value="dark" data-i18n="appearance.dark">Dark</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="card">
           <h2 data-i18n="set.format">Match format</h2>
           <p class="muted" data-i18n="set.formatHint">Applies to the next match.</p>
           <label class="field"><span data-i18n="set.quarters">Quarters</span><input id="set-quarters" type="number" inputmode="numeric" min="1" max="8"></label>
@@ -177,6 +199,32 @@
           <label class="field"><span data-i18n="set.pasteLabel">…or paste JSON / one player per line ("7 Lars")</span><textarea id="set-squad-text" rows="5"></textarea></label>
           <button id="set-squad-paste" class="btn btn-secondary" data-i18n="set.importPasted">Import pasted squad</button>
           <pre id="set-squad-error" class="error" hidden></pre>
+        </section>
+
+        <section class="card">
+          <h2 data-i18n="vv.title">Voetbal Vlaanderen fixtures</h2>
+          <p class="muted" data-i18n="vv.hint">Confirm your team here, then import fixtures from Calendar.</p>
+          <div class="vv-confirmed">
+            <img id="vv-team-logo" class="team-logo" alt="" width="44" height="44" referrerpolicy="no-referrer" hidden>
+            <p id="vv-team" class="muted" role="status" hidden></p>
+          </div>
+          <form id="vv-team-form">
+            <label class="field"><span data-i18n="vv.input">Team link or numeric ID</span><input id="vv-team-input" type="text" autocomplete="off" required></label>
+            <button id="vv-lookup" class="btn btn-secondary" type="submit" data-i18n="vv.lookup">Find team</button>
+            <button id="vv-confirm" class="btn btn-primary" type="button" data-i18n="vv.confirm" hidden>Confirm team</button>
+          </form>
+          <button id="vv-disconnect" class="btn btn-small" type="button" data-i18n="vv.disconnect" hidden>Disconnect team</button>
+          <p id="vv-team-status" class="muted" role="status" hidden></p>
+        </section>
+
+        <section class="card">
+          <h2 data-i18n="crest.team">Team crest</h2>
+          <p class="muted" data-i18n="crest.hint">Choose a PNG, JPEG or WebP up to 5 MB. Images stay on this device.</p>
+          <p id="set-crest-status" class="muted" role="status"></p>
+          <div id="set-crest-actions" class="row" hidden>
+            <label class="btn btn-small btn-secondary file-btn"><span data-i18n="crest.choose">Choose image…</span><input id="set-crest-file" class="crest-input" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <button id="set-crest-remove" class="btn btn-small" type="button" data-i18n="crest.remove" hidden>Remove crest</button>
+          </div>
         </section>
 
         <section class="card">
@@ -200,6 +248,18 @@
               <option value="60">60× faster</option>
             </select>
           </label>
+        </section>
+
+        <section class="card">
+          <h2 data-i18n="season.title">New season</h2>
+          <p class="muted" data-i18n="season.hint">Deletes all match history, planned and imported matches, the Voetbal Vlaanderen team, the team name and all crests. Language, appearance and match format are kept. There is no undo.</p>
+          <fieldset class="season-players">
+            <legend data-i18n="season.playersQuestion">Squad players</legend>
+            <label><input type="radio" name="season-players" value="keep"> <span data-i18n="season.keepPlayers">Keep the players</span></label>
+            <label><input type="radio" name="season-players" value="clear"> <span data-i18n="season.clearPlayers">Clear the squad</span></label>
+          </fieldset>
+          <button id="set-season-reset" class="btn btn-danger" type="button" data-i18n="season.reset" disabled>Reset for new season</button>
+          <p id="set-season-status" class="muted" role="status" hidden></p>
         </section>
 
         <p id="set-version" class="muted version"></p>
@@ -231,7 +291,11 @@
   <div id="share" class="sheet" hidden>
     <div class="sheet-body">
       <h2 data-i18n="share.title">Match summary</h2>
-      <img id="share-card" class="share-card" data-i18n-alt="share.cardAlt" alt="Result card" hidden>
+      <div class="share-card-wrap">
+        <img id="share-card" class="share-card" data-i18n-alt="share.cardAlt" alt="Result card" hidden>
+        <img id="share-crest-0" class="card-crest" alt="" referrerpolicy="no-referrer" hidden>
+        <img id="share-crest-1" class="card-crest" alt="" referrerpolicy="no-referrer" hidden>
+      </div>
       <div class="row">
         <button id="share-image" class="btn btn-share" data-i18n="share.image">Share image</button>
         <button id="share-native" class="btn btn-secondary" hidden data-i18n="share.text">Share text</button>

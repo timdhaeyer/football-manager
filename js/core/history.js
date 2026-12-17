@@ -15,6 +15,7 @@ export function historyRows(matches) {
         createdAt: m.createdAt,
         date: formatDate(m.createdAt, DATE),
         opponent: m.opponent || t('common.opponent'),
+        opponentLogo: m.sourceTeams?.themLogo ?? null,
         venue: isAway(m) ? 'away' : 'home',
         us,
         them,

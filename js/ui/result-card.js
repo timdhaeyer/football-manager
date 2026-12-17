@@ -2,6 +2,7 @@
 // home team left, away team right, big score in the middle, goals under each team.
 import { t } from '../core/i18n.js';
 import { initials } from '../core/summary.js';
+import { decodeCrest } from '../platform/crest.js';
 
 const W = 1080;
 const PAD = 60;
@@ -12,25 +13,14 @@ const COLOR = {
   faint: '#5a5a5a',
   line: '#2a2a2a',
   tile: '#2a2a2a',
-  yellow: '#f6db2d',
-  blue: '#306ab5',
+  accent: '#e0e0e0',
+  edge: '#777777',
 };
 const FONT = 'Outfit, -apple-system, "Segoe UI", system-ui, sans-serif';
 const TILE = 190;
 const COL_X = [210, W - 210];
 const NAME_LINE = 46;
 const ROW = 58;
-
-let crestPromise;
-function loadCrest() {
-  crestPromise ??= new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = 'icons/icon-192.png';
-  });
-  return crestPromise;
-}
 
 async function ensureFonts() {
   if (!document.fonts?.load) return;
@@ -79,15 +69,18 @@ function drawTile(ctx, side, cx, top, crest) {
   const x = cx - TILE / 2;
   ctx.save();
   roundedRect(ctx, x, top, TILE, TILE, 28);
-  if (side.mine && crest) {
+  if (crest) {
     ctx.fillStyle = '#ffffff';
     ctx.fill();
     ctx.clip();
-    ctx.drawImage(crest, x, top, TILE, TILE);
+    const scale = (TILE - 24) / Math.max(crest.naturalWidth, crest.naturalHeight);
+    const w = crest.naturalWidth * scale;
+    const h = crest.naturalHeight * scale;
+    ctx.drawImage(crest, cx - w / 2, top + (TILE - h) / 2, w, h);
   } else {
     ctx.fillStyle = COLOR.tile;
     ctx.fill();
-    ctx.fillStyle = side.mine ? COLOR.yellow : COLOR.fg;
+    ctx.fillStyle = COLOR.fg;
     ctx.font = font(800, 84);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -124,10 +117,10 @@ function drawGoalRow(ctx, item, y, right) {
 
 export async function renderResultCard(model) {
   await ensureFonts();
-  const crest = await loadCrest();
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   const sides = [model.home, model.away_];
+  const crests = await Promise.all(sides.map((side) => decodeCrest(side.crest)));
 
   // Measure first, then size the canvas (resizing resets the context).
   ctx.font = font(800, 36);
@@ -141,9 +134,9 @@ export async function renderResultCard(model) {
 
   ctx.fillStyle = COLOR.bg;
   ctx.fillRect(0, 0, W, height);
-  ctx.fillStyle = COLOR.yellow;
+  ctx.fillStyle = COLOR.accent;
   ctx.fillRect(0, 0, W, 14);
-  ctx.fillStyle = COLOR.blue;
+  ctx.fillStyle = COLOR.edge;
   ctx.fillRect(0, height - 14, W, 14);
 
   ctx.textAlign = 'center';
@@ -154,17 +147,17 @@ export async function renderResultCard(model) {
   ctx.font = font(500, 30);
   ctx.fillText(model.date, W / 2, 128);
 
-  sides.forEach((side, i) => drawTile(ctx, side, COL_X[i], 170, crest));
+  sides.forEach((side, i) => drawTile(ctx, side, COL_X[i], 170, crests[i]));
 
   // Score
   const scoreY = 170 + TILE / 2 + 8;
   ctx.textBaseline = 'middle';
   ctx.font = font(800, 180);
   ctx.textAlign = 'right';
-  ctx.fillStyle = model.home.mine ? COLOR.yellow : COLOR.fg;
+  ctx.fillStyle = COLOR.fg;
   ctx.fillText(String(model.home.score), W / 2 - 42, scoreY);
   ctx.textAlign = 'left';
-  ctx.fillStyle = model.away_.mine ? COLOR.yellow : COLOR.fg;
+  ctx.fillStyle = COLOR.fg;
   ctx.fillText(String(model.away_.score), W / 2 + 42, scoreY);
   ctx.textAlign = 'center';
   ctx.fillStyle = COLOR.faint;
@@ -175,7 +168,7 @@ export async function renderResultCard(model) {
   ctx.textBaseline = 'alphabetic';
   ctx.font = font(800, 36);
   names.forEach((lines, i) => {
-    ctx.fillStyle = sides[i].mine ? COLOR.yellow : COLOR.fg;
+    ctx.fillStyle = COLOR.fg;
     lines.forEach((line, j) => ctx.fillText(line, COL_X[i], nameTop + 36 + j * NAME_LINE));
   });
 
@@ -193,6 +186,10 @@ export async function renderResultCard(model) {
     model.home.goals.forEach((g, i) => drawGoalRow(ctx, g, firstRow + i * ROW, false));
     model.away_.goals.forEach((g, i) => drawGoalRow(ctx, g, firstRow + i * ROW, true));
   }
+  // Where each crest tile sits (fractions of the card), and whether a crest was drawn into it.
+  canvas.tiles = sides.map((side, i) => ({
+    mine: side.mine, drawn: Boolean(crests[i]), x: (COL_X[i] - TILE / 2) / W, y: 170 / height, size: TILE / W, pad: 12 / W,
+  }));
   return canvas;
 }
 

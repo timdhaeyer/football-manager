@@ -2,6 +2,8 @@
 import { canStart, createFixture, kickoffFromInputs, kickoffToInputs, splitFixtures, validateFixture } from '../core/fixture.js';
 import { formatDate, t } from '../core/i18n.js';
 import { sortPlayers } from '../core/squad.js';
+import { log } from '../platform/log.js';
+import { VoetbalVlaanderenError } from '../platform/voetbal-vlaanderen.js';
 import { $, el, playerButton, toast, twoStep } from './dom.js';
 
 const WHEN = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
@@ -9,10 +11,13 @@ const WHEN = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit'
 let app;
 let editing = null;
 let deleteButton;
+let importing = false;
+let importStatus = null;
 
 export function initFixtures(appRef) {
   app = appRef;
   $('fix-add').addEventListener('click', () => openEditor(null));
+  $('fix-import').addEventListener('click', importFixtures);
   $('fx-home').addEventListener('click', () => setVenue('home'));
   $('fx-away').addEventListener('click', () => setVenue('away'));
   $('fx-all').addEventListener('click', () => {
@@ -31,7 +36,12 @@ export function initFixtures(appRef) {
   deleteButton = twoStep($('fx-delete'), {
     confirmLabel: () => t('common.tapAgainDelete'),
     onConfirm: async () => {
-      await app.deleteFixture(editing.id);
+      try {
+        await app.deleteFixture(editing.id);
+      } catch (e) {
+        showEditError(e);
+        return;
+      }
       close();
       toast(t('toast.fixtureDeleted'));
       renderFixtures();
@@ -44,12 +54,42 @@ function activePlayers() {
 }
 
 export function renderFixtures() {
+  renderImportStatus();
   const now = Date.now();
   const { upcoming, past } = splitFixtures(app.state.fixtures, now);
   $('fix-empty').hidden = upcoming.length > 0;
   $('fix-list').replaceChildren(...upcoming.map((f) => row(f, false, canStart(f, now))));
   $('fix-past-title').hidden = past.length === 0;
   $('fix-past').replaceChildren(...past.map((f) => row(f, true, false)));
+}
+
+function renderImportStatus() {
+  const teamId = app.state.voetbalVlaanderenTeam?.id;
+  const button = $('fix-import');
+  button.hidden = !teamId;
+  button.disabled = importing;
+  const status = $('fix-import-status');
+  status.hidden = !importStatus || importStatus.teamId !== teamId;
+  status.className = importStatus?.error ? 'error' : 'muted';
+  status.textContent = status.hidden ? '' : t(importStatus.key, importStatus.values);
+}
+
+async function importFixtures() {
+  const teamId = app.state.voetbalVlaanderenTeam?.id;
+  if (importing || !teamId) return;
+  importing = true;
+  importStatus = { teamId, key: 'vv.importing' };
+  renderImportStatus();
+  try {
+    const values = await app.importTeamFixtures();
+    importStatus = { teamId, key: 'vv.imported', values };
+  } catch (e) {
+    log('fixture import failed', e.cause?.message ?? e.message);
+    importStatus = { teamId, key: e instanceof VoetbalVlaanderenError ? e.key : 'vv.importFailed', error: true };
+  } finally {
+    importing = false;
+    renderImportStatus();
+  }
 }
 
 function row(f, past, startable) {
@@ -70,26 +110,36 @@ function row(f, past, startable) {
       ),
     ),
     startable
-      ? el('button', { class: 'btn btn-small btn-primary', type: 'button', textContent: t('common.start'), on: { click: () => start(f) } })
+      ? el('button', { class: 'btn btn-small btn-primary', type: 'button', textContent: t(f.voetbalVlaanderenId ? 'fix.prepare' : 'common.start'), on: { click: () => start(f) } })
       : null,
   );
 }
 
 async function start(f) {
+  if (f.voetbalVlaanderenId) {
+    app.prepareFixture(f);
+    return;
+  }
   const active = new Set(activePlayers().map((p) => p.id));
-  await app.startMatch({ opponent: f.opponent, venue: f.venue, selection: f.selection.filter((id) => active.has(id)), fixtureId: f.id });
-  toast(app.state.match.debug ? t('toast.debugMatch', { speed: app.state.match.debug.speed }) : t('toast.matchReady'));
+  if (await app.startMatch({ opponent: f.opponent, venue: f.venue, selection: f.selection.filter((id) => active.has(id)), fixtureId: f.id })) {
+    toast(app.state.match.debug ? t('toast.debugMatch', { speed: app.state.match.debug.speed }) : t('toast.matchReady'));
+  }
 }
 
 function openEditor(f) {
   const active = new Set(activePlayers().map((p) => p.id));
+  const { date, time } = kickoffToInputs(f?.kickoffAt);
   editing = {
+    previous: f,
     id: f?.id ?? null,
     createdAt: f?.createdAt,
+    voetbalVlaanderenId: f?.voetbalVlaanderenId,
+    kickoffAt: f?.kickoffAt,
+    date,
+    time,
     venue: f?.venue ?? 'home',
     selected: new Set((f?.selection ?? []).filter((id) => active.has(id))),
   };
-  const { date, time } = kickoffToInputs(f?.kickoffAt);
   $('fx-title').textContent = t(f ? 'fx.edit' : 'fx.plan');
   $('fx-opponent').value = f?.opponent ?? '';
   $('fx-date').value = date;
@@ -130,14 +180,23 @@ function renderPlayers() {
   );
 }
 
+function showEditError(e) {
+  log('fixture change failed', e.message);
+  $('fx-error').textContent = t('fix.changeFailed');
+  $('fx-error').hidden = false;
+}
+
 async function save() {
   const err = $('fx-error');
+  const date = $('fx-date').value;
+  const time = $('fx-time').value;
   const fixture = createFixture({
     id: editing.id ?? undefined,
     createdAt: editing.createdAt ?? Date.now(),
     opponent: $('fx-opponent').value,
     venue: editing.venue,
-    kickoffAt: kickoffFromInputs($('fx-date').value, $('fx-time').value),
+    voetbalVlaanderenId: editing.voetbalVlaanderenId,
+    kickoffAt: editing.id && date === editing.date && time === editing.time ? editing.kickoffAt : kickoffFromInputs(date, time),
     selection: activePlayers().map((p) => p.id).filter((id) => editing.selected.has(id)),
   });
   try {
@@ -147,7 +206,12 @@ async function save() {
     err.hidden = false;
     return;
   }
-  await app.saveFixture(fixture);
+  try {
+    await app.saveFixture(fixture, editing.previous);
+  } catch (e) {
+    showEditError(e);
+    return;
+  }
   close();
   toast(t('toast.matchPlanned'));
   renderFixtures();
