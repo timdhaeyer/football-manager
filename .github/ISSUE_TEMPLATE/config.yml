@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/timdhaeyer/football-manager/security/advisories/new
+    about: Please report security problems privately, not as a public issue.
+  - name: Guide for parents
+    url: https://github.com/timdhaeyer/football-manager/blob/main/docs/guide.md
+    about: How to install and use the app, step by step (also in Dutch).

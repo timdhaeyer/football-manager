@@ -1,4 +1,4 @@
-name: Test and deploy to GitHub Pages
+name: CI
 
 on:
   push:
@@ -6,20 +6,18 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Default for every job (pull requests from forks included): read-only.
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
-  build:
+  # Required status check on main: keep this job id stable.
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -28,8 +26,16 @@ jobs:
       - name: Unit tests
         run: npm test
 
+  build:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
       - name: Assemble site (allowlist only)
-        if: github.event_name != 'pull_request'
         run: |
           mkdir _site
           cp -r index.html manifest.webmanifest sw.js css js icons fonts _site/
@@ -39,14 +45,18 @@ jobs:
           grep -q "${SHORT_SHA}" _site/js/version.js
 
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'pull_request'
         with:
           path: _site
 
   deploy:
-    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

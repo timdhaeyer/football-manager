@@ -129,7 +129,8 @@ The Home Screen icon stays generic. An old shortcut may still show its previous 
 ## 4. Match-day checklist
 
 - 🔋 Charged phone, or a power bank: the screen stays on for about 75 minutes.
-- 🔊 Volume up. On iPhone the beep also plays with the silent switch on (iOS 16.4 or newer).
+- 🔊 Volume up. On iPhone the beep also plays with the silent switch on (iOS 16.4 or newer). On Android the beep
+  follows the media volume, so turn that up too.
 - 📱 The app keeps the screen on by itself during a match. As a safety net, switch off automatic screen lock:
   - iPhone: **Settings → Display & Brightness → Auto-Lock → Never** (turn it back on after the match).
   - Android: **Settings → Display → Screen timeout** → the longest option.
