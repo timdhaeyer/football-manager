@@ -1,4 +1,5 @@
 // Settings: language, match format, squad import, alert test, debug speed.
+import { ACCENT_ROLES } from '../core/accents.js';
 import { formatShort, parseMinSec } from '../core/format.js';
 import { formatDate, getLang, t } from '../core/i18n.js';
 import { sortPlayers } from '../core/squad.js';
@@ -33,6 +34,13 @@ export function initSettings(appRef) {
       select.value = app.state.settings.appearance;
     }
   });
+  for (const role of ACCENT_ROLES) {
+    const picker = $(`set-color-${role}`);
+    $(`set-use-${role}`).addEventListener('change', (event) =>
+      saveAccent(role, event.target.checked ? picker.value : null));
+    picker.addEventListener('change', () => saveAccent(role, picker.value));
+  }
+  $('set-accents-reset').addEventListener('click', () => saveAccents({}));
   $('set-save').addEventListener('click', save);
   $('set-manage-squad').addEventListener('click', () => app.show('squad'));
   $('set-squad-file').addEventListener('change', async (e) => {
@@ -79,6 +87,7 @@ export function renderSettings() {
   $('set-lang-en').setAttribute('aria-pressed', String(lang === 'en'));
   $('set-lang-nl').setAttribute('aria-pressed', String(lang === 'nl'));
   $('set-appearance').value = settings.appearance;
+  renderAccents();
 
   $('set-quarters').value = settings.quarterCount;
   $('set-qmin').value = Math.round(settings.quarterMs / 60000);
@@ -112,6 +121,40 @@ export function renderSettings() {
   debug.disabled = live;
   renderSeasonReset();
   $('set-version').textContent = t('set.version', { version: VERSION });
+}
+
+function renderAccents() {
+  const { accents } = app.state.settings;
+  for (const role of ACCENT_ROLES) {
+    const color = accents[role];
+    $(`set-use-${role}`).checked = Boolean(color);
+    const picker = $(`set-color-${role}`);
+    picker.value = color ?? picker.defaultValue;
+    picker.disabled = !color;
+  }
+  $('set-accents-reset').disabled = Object.keys(accents).length === 0;
+}
+
+function saveAccent(role, color) {
+  const accents = { ...app.state.settings.accents };
+  if (color) accents[role] = color;
+  else delete accents[role];
+  return saveAccents(accents);
+}
+
+async function saveAccents(accents) {
+  const group = $('set-accents');
+  const focused = document.activeElement;
+  group.disabled = true;
+  try {
+    await app.setAccents(accents);
+  } finally {
+    group.disabled = false;
+    renderAccents();
+    if (group.contains(focused) && document.activeElement === document.body && !group.closest('[hidden]')) {
+      (focused.disabled ? $('set-use-primary') : focused).focus();
+    }
+  }
 }
 
 let resettingSeason = false;

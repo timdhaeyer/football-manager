@@ -1,5 +1,6 @@
 // Football Manager: bootstrap and orchestration.
 import { createClock } from './core/clock.js';
+import { ACCENT_ROLES, accentForeground, normalizeAccents, readableAccent } from './core/accents.js';
 import { DEFAULT_CONFIG, PHASE, derive, isMissed } from './core/timer.js';
 import { addGoal, applyTimerAction, canRecordGoal, createMatch, goalLabel, lastGoal, undoLastGoal } from './core/match.js';
 import { formatMs, formatShort, matchMinute, periodText, quarterClock } from './core/format.js';
@@ -181,7 +182,8 @@ function recordGoal(goal, at) {
   commit(next);
   const e = next.events.at(-1);
   const when = `${matchMinute(next.config, e.quarter, e.elapsedMs)} (${quarterClock(next.config, e.quarter, e.elapsedMs)})`;
-  toast(e.team === 'them' ? t('toast.oppGoal', { when }) : t('toast.goal', { who: goalLabel(e), when }));
+  toast(e.team === 'them' ? t('toast.oppGoal', { when }) : t('toast.goal', { who: goalLabel(e), when }),
+    { highlight: e.team === 'us' });
   log('goal', { team: e.team, kind: e.kind });
   tick();
 }
@@ -239,24 +241,52 @@ async function saveSettings(patch) {
 function applyAppearance() {
   const { appearance } = state.settings;
   const forced = appearance === 'light' || appearance === 'dark';
-  document.documentElement.dataset.theme = forced ? appearance : systemScheme.matches ? 'dark' : 'light';
+  const root = document.documentElement;
+  root.dataset.theme = forced ? appearance : systemScheme.matches ? 'dark' : 'light';
+  const css = getComputedStyle(root);
+  const themeColor = (name) => css.getPropertyValue(`--${name}`).trim();
+  const bg = themeColor('bg');
+  const fg = themeColor('fg');
+  const surfaces = [bg, themeColor('card')];
+  for (const role of ACCENT_ROLES) {
+    const color = state.settings.accents?.[role];
+    const token = `--team-${role}`;
+    if (role !== 'detail') root.toggleAttribute(`data-team-${role}`, Boolean(color));
+    if (color) {
+      root.style.setProperty(token, color);
+      if (role !== 'detail') root.style.setProperty(`${token}-fg`, accentForeground(color));
+      if (role === 'highlight') root.style.setProperty(`${token}-text`, readableAccent(color, fg, surfaces));
+    } else {
+      root.style.removeProperty(token);
+      root.style.removeProperty(`${token}-fg`);
+      root.style.removeProperty(`${token}-text`);
+    }
+  }
   const meta = $('theme-color');
-  meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  meta.content = bg;
   meta.media = forced ? 'all' : 'not all';
 }
 
-async function setAppearance(appearance) {
-  const previous = state.settings.appearance;
-  const saving = saveSettings({ appearance });
+async function saveAppearancePreference(key, value) {
+  const previous = state.settings[key];
+  const saving = saveSettings({ [key]: value });
   applyAppearance();
   try {
     await saving;
   } catch (e) {
-    state.settings = { ...state.settings, appearance: previous };
+    state.settings = { ...state.settings, [key]: previous };
     applyAppearance();
     log('appearance save failed', e.message);
     toast(t('appearance.saveFailed'));
   }
+}
+
+function setAppearance(appearance) {
+  return saveAppearancePreference('appearance', appearance);
+}
+
+function setAccents(accents) {
+  return saveAppearancePreference('accents', normalizeAccents(accents));
 }
 
 async function savePlayer(player) {
@@ -490,6 +520,7 @@ const app = {
   importSquadText,
   saveSettings,
   setAppearance,
+  setAccents,
   setDebugSpeed,
   testAlert,
   savePlayer,
@@ -528,6 +559,7 @@ async function boot() {
   log('boot', { version: VERSION });
 
   state.settings = { ...DEFAULT_SETTINGS, ...(await store.getMeta('settings', {})) };
+  state.settings.accents = normalizeAccents(state.settings.accents);
   systemScheme.addEventListener('change', applyAppearance);
   applyAppearance();
   setLang(state.settings.lang);
@@ -574,7 +606,7 @@ async function boot() {
   });
 
   show(state.match ? 'live' : 'selection');
-  if (!crestsCleared) toast(t('season.crestsPending'), 6000);
+  if (!crestsCleared) toast(t('season.crestsPending'), { ms: 6000 });
   else if (seasonReset) toast(t('season.done'));
   setInterval(tick, RENDER_INTERVAL_MS);
 

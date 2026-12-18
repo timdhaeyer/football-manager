@@ -145,12 +145,14 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
   cursor: pointer;
 }
 .btn:active { filter: brightness(1.3); transform: scale(0.98); }
+[data-team-primary] .btn-primary:not(.pause):active,
+[data-team-highlight] :is(.btn-goal, .btn-share, .player-btn[aria-pressed="true"]):active { filter: none; }
 .btn:disabled { opacity: 0.35; }
 .btn-small { min-height: 44px; padding: 6px 12px; font-size: 0.95rem; }
 .btn-xl { font-size: clamp(1.3rem, 3.4dvh, 1.6rem); min-height: var(--xl); }
-.btn-primary { background: var(--primary); color: var(--primary-fg); }
+.btn-primary { background: var(--team-primary, var(--primary)); color: var(--team-primary-fg, var(--primary-fg)); }
 .btn-secondary { border-color: var(--border); }
-.btn-goal { background: var(--primary); color: var(--primary-fg); }
+.btn-goal, .btn-share { background: var(--team-highlight, var(--primary)); color: var(--team-highlight-fg, var(--primary-fg)); }
 .btn-opp { border-color: var(--border); }
 .btn-danger { background: transparent; border-color: var(--danger); color: var(--danger); }
 .btn-danger.armed { background: var(--danger-fill); border-color: var(--danger-fill); color: #fff; }
@@ -171,7 +173,7 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
 .row > .btn { flex: 1; }
 
 /* Selection */
-.team-name { font-size: clamp(1.15rem, 3.2dvh, 1.4rem); font-weight: 800; margin: 0; }
+.team-name { font-size: clamp(1.15rem, 3.2dvh, 1.4rem); font-weight: 800; margin: 0; color: var(--team-highlight-text, var(--fg)); }
 .team-name:empty { display: none; }
 .crest-options summary { cursor: pointer; color: var(--muted); font-weight: 700; padding: 10px 0; min-height: 44px; }
 .crest-options .file-btn { display: inline-flex; margin: 6px 6px 4px 0; }
@@ -221,9 +223,9 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
-.player-btn[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); }
+.player-btn[aria-pressed="true"] { background: var(--team-highlight, var(--primary)); color: var(--team-highlight-fg, var(--primary-fg)); }
 .player-btn > span:last-child { min-width: 0; }
-.player-btn[aria-pressed="true"] .num { color: var(--primary-fg); }
+.player-btn[aria-pressed="true"] .num { color: var(--team-highlight-fg, var(--primary-fg)); }
 .empty { text-align: center; padding: 20px 0; }
 
 .actions { display: flex; flex-direction: column; gap: 8px; }
@@ -232,7 +234,7 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
 #view-fixtures .actions .btn { flex: 1; }
 
 /* Tab bar (hidden during a match) */
-.tabbar { display: flex; border-top: 1px solid var(--line); padding: 0 8px; }
+.tabbar { display: flex; border-top: 1px solid var(--team-detail, var(--line)); padding: 0 8px; }
 .tabbar button {
   flex: 1;
   appearance: none;
@@ -244,7 +246,10 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
   font-weight: 700;
   min-height: 52px;
 }
-.tabbar button[aria-current="page"] { color: var(--fg); box-shadow: inset 0 3px var(--fg); }
+.tabbar button[aria-current="page"] {
+  color: var(--team-highlight-text, var(--fg));
+  box-shadow: inset 0 3px var(--team-highlight-text, var(--fg));
+}
 
 .plan-banner {
   display: flex;
@@ -277,7 +282,7 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
 .row-text .sub { color: var(--muted); font-weight: 400; font-size: 0.9rem; }
 .rows li > .btn-small { flex: 1 0 auto; }
 .row-score { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.row-score.W { color: var(--fg); }
+.row-score.W { color: var(--team-highlight-text, var(--fg)); }
 .row-score.L { color: var(--danger); }
 .row-score.D { color: var(--muted); }
 .field.grow { flex: 1; min-width: 0; }
@@ -337,7 +342,7 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
   font-variant-numeric: tabular-nums;
 }
 .status-line { font-size: 1.1rem; font-weight: 700; color: var(--muted); min-height: 1.4em; }
-.status-line.paused { color: var(--fg); }
+.status-line.paused { color: var(--team-highlight-text, var(--fg)); }
 
 .scoreboard {
   display: grid;
@@ -350,7 +355,7 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
 }
 .side { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .side.left { justify-content: flex-end; }
-.side.mine .team { color: var(--fg); }
+.side.mine .team, .side.mine .goals { color: var(--team-highlight-text, var(--fg)); }
 .side .team { font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side .goals { font-size: clamp(2.2rem, 7dvh, 3rem); font-weight: 900; font-variant-numeric: tabular-nums; }
 .dash { font-size: 2rem; color: var(--muted); }
@@ -419,7 +424,6 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
 }
 .sheet-body h2 { font-size: 1.4rem; }
 .btn-cancel { background: none; border-color: var(--border); }
-.btn-share { background: var(--primary); color: var(--primary-fg); }
 .share-card-wrap { position: relative; flex-shrink: 0; }
 .share-card { display: block; width: 100%; height: auto; flex-shrink: 0; border-radius: 12px; border: 2px solid var(--line); }
 /* Voetbal Vlaanderen crests shown over the card's tiles (on screen only; see share.js). Offsets skip the 2px border. */
@@ -441,6 +445,8 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
 
 /* Flash alert: alternates at 2 Hz (< 3 Hz photosensitivity guideline). */
 .flash {
+  --flash-bg: var(--team-highlight, var(--primary));
+  --flash-fg: var(--team-highlight-fg, var(--primary-fg));
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -451,17 +457,18 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
   gap: 16px;
   text-align: center;
   padding: 24px;
-  background: var(--primary);
-  color: var(--primary-fg);
+  background: var(--flash-bg);
+  color: var(--flash-fg);
 }
 .flash.flashing { animation: flash 0.5s steps(1, end) infinite; }
 @keyframes flash {
-  0% { background: var(--primary); color: var(--primary-fg); }
-  50% { background: var(--primary-fg); color: var(--primary); }
+  0% { background: var(--flash-bg); color: var(--flash-fg); }
+  50% { background: var(--flash-fg); color: var(--flash-bg); }
 }
 .flash-title { font-size: clamp(2.2rem, 11vw, 5rem); font-weight: 900; line-height: 1.05; }
 .flash-detail { font-size: 1.6rem; font-weight: 800; }
 .flash-hint { font-size: 1rem; opacity: 0.8; }
+[data-team-highlight] .flash-hint { opacity: 1; }
 
 .toast {
   position: fixed;
@@ -479,6 +486,7 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
   text-align: center;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
 }
+.toast.highlight { background: var(--team-highlight, var(--primary)); color: var(--team-highlight-fg, var(--primary-fg)); }
 
 .update-banner {
   position: fixed;
@@ -490,15 +498,33 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: var(--card);
+  background: var(--team-primary, var(--card));
+  color: var(--team-primary-fg, var(--fg));
   border: 2px solid var(--border);
   padding: 8px 12px;
   border-radius: var(--radius);
   font-weight: 700;
 }
+#update-reload {
+  background: var(--team-primary-fg, var(--primary));
+  color: var(--team-primary, var(--primary-fg));
+}
 
 /* Settings */
 .card { background: var(--card); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.accent-options { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 6px; }
+.accent-option { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.accent-option label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+.accent-option input[type="checkbox"] { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--fg); }
+.accent-option input[type="color"] {
+  width: 56px;
+  height: 44px;
+  padding: 4px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+.accent-option input[type="color"]:disabled { opacity: 0.35; }
 .version { text-align: center; font-size: 0.8rem; }
 .season-players { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .season-players legend { color: var(--muted); font-size: 0.95rem; padding: 0; margin-bottom: 4px; }
