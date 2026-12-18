@@ -18,6 +18,7 @@ let teamBusy = false;
 let teamStatus = null;
 let crestBusy = false;
 let crestError = null;
+let accentSave = null;
 
 export function initSettings(appRef) {
   app = appRef;
@@ -36,11 +37,20 @@ export function initSettings(appRef) {
   });
   for (const role of ACCENT_ROLES) {
     const picker = $(`set-color-${role}`);
-    $(`set-use-${role}`).addEventListener('change', (event) =>
-      saveAccent(role, event.target.checked ? picker.value : null));
-    picker.addEventListener('change', () => saveAccent(role, picker.value));
+    const enabled = $(`set-use-${role}`);
+    enabled.addEventListener('change', () => {
+      picker.disabled = !enabled.checked;
+      if (picker.disabled) picker.value = picker.defaultValue;
+      saveAccents();
+    });
+    picker.addEventListener('change', saveAccents);
   }
-  $('set-accents-reset').addEventListener('click', () => saveAccents({}));
+  $('set-accents-reset').addEventListener('click', () => {
+    const focused = document.activeElement === $('set-accents-reset');
+    renderAccents({});
+    if (focused) $('set-use-primary').focus();
+    saveAccents();
+  });
   $('set-save').addEventListener('click', save);
   $('set-manage-squad').addEventListener('click', () => app.show('squad'));
   $('set-squad-file').addEventListener('change', async (e) => {
@@ -87,7 +97,7 @@ export function renderSettings() {
   $('set-lang-en').setAttribute('aria-pressed', String(lang === 'en'));
   $('set-lang-nl').setAttribute('aria-pressed', String(lang === 'nl'));
   $('set-appearance').value = settings.appearance;
-  renderAccents();
+  if (!accentSave) renderAccents(settings.accents);
 
   $('set-quarters').value = settings.quarterCount;
   $('set-qmin').value = Math.round(settings.quarterMs / 60000);
@@ -123,8 +133,7 @@ export function renderSettings() {
   $('set-version').textContent = t('set.version', { version: VERSION });
 }
 
-function renderAccents() {
-  const { accents } = app.state.settings;
+function renderAccents(accents) {
   for (const role of ACCENT_ROLES) {
     const color = accents[role];
     $(`set-use-${role}`).checked = Boolean(color);
@@ -135,26 +144,19 @@ function renderAccents() {
   $('set-accents-reset').disabled = Object.keys(accents).length === 0;
 }
 
-function saveAccent(role, color) {
-  const accents = { ...app.state.settings.accents };
-  if (color) accents[role] = color;
-  else delete accents[role];
-  return saveAccents(accents);
-}
-
-async function saveAccents(accents) {
-  const group = $('set-accents');
-  const focused = document.activeElement;
-  group.disabled = true;
-  try {
-    await app.setAccents(accents);
-  } finally {
-    group.disabled = false;
-    renderAccents();
-    if (group.contains(focused) && document.activeElement === document.body && !group.closest('[hidden]')) {
-      (focused.disabled ? $('set-use-primary') : focused).focus();
-    }
+async function saveAccents() {
+  const accents = {};
+  for (const role of ACCENT_ROLES) {
+    if ($(`set-use-${role}`).checked) accents[role] = $(`set-color-${role}`).value;
   }
+  $('set-accents-reset').disabled = Object.keys(accents).length === 0;
+  // iOS can emit change while its picker is open. Leave the control alone during saves.
+  const saving = (accentSave ?? Promise.resolve()).then(() => app.setAccents(accents));
+  accentSave = saving;
+  const saved = await saving;
+  if (accentSave !== saving) return;
+  accentSave = null;
+  if (!saved) renderAccents(app.state.settings.accents);
 }
 
 let resettingSeason = false;

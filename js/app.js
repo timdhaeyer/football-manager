@@ -273,11 +273,13 @@ async function saveAppearancePreference(key, value) {
   applyAppearance();
   try {
     await saving;
+    return true;
   } catch (e) {
     state.settings = { ...state.settings, [key]: previous };
     applyAppearance();
     log('appearance save failed', e.message);
     toast(t('appearance.saveFailed'));
+    return false;
   }
 }
 
