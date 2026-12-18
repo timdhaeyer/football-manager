@@ -2,6 +2,7 @@
 import { openDB } from '../vendor/idb.js';
 import { canStart, reconcileImportedFixtures } from '../core/fixture.js';
 import { teamCrestKey } from './crest.js';
+import { crestUrl } from './voetbal-vlaanderen.js';
 
 const DB_NAME = 'football-manager';
 const DB_VERSION = 2;
@@ -190,7 +191,10 @@ export async function startMatch(match, selection, fixtureId, { team, confirmedT
       : team?.name || (confirmedTeam ? `${confirmedTeam.club} ${confirmedTeam.name}` : '');
     if (source) match.sourceTeams = sameOpponent ? source : { us: source.us };
     const ownSource = confirmedTeam?.logo && (imported ? source?.us === confirmedTeam.id : true);
-    const crestUrls = { us: ownSource ? confirmedTeam.logo : null, them: sameOpponent ? source.themLogo ?? null : null };
+    const crestUrls = {
+      us: ownSource ? crestUrl(confirmedTeam.logo) : null,
+      them: sameOpponent ? crestUrl(source.themLogo) : null,
+    };
     if (crestUrls.us || crestUrls.them) match.crestUrls = crestUrls;
     if (own || opponent) match.crests = { us: own ?? null, them: opponent ?? null };
     await Promise.all([

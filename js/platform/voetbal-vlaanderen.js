@@ -1,4 +1,5 @@
 const ENDPOINT = 'https://www.voetbalvlaanderen.be/graphql';
+const CREST_HOST = 'belgianfootball.s3.eu-central-1.amazonaws.com';
 const TEAM_QUERY = `query GetTeam ($teamId: ID!, $language: Language!) {
   team(teamId: $teamId, language: $language) { id name clubName logo }
 }`;
@@ -84,12 +85,14 @@ export async function resolveTeam(input) {
   return { id, name: team.name.trim(), club: team.clubName.trim(), ...(logo ? { logo } : {}) };
 }
 
-// Only plain https image links; the crest is optional and anything else is ignored.
+// Crest URLs come from an external API; allow only its verified public image host.
 export function crestUrl(value) {
   if (typeof value !== 'string') return null;
   let url;
   try { url = new URL(value); } catch { return null; }
-  return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  return url.protocol === 'https:' && url.hostname === CREST_HOST && !url.port && !url.username && !url.password
+    ? url.href
+    : null;
 }
 
 export function normalizeCalendar(rows, teamId, now) {
