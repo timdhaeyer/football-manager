@@ -4,6 +4,7 @@ import { formatDate, t } from '../core/i18n.js';
 import { sortPlayers } from '../core/squad.js';
 import { prepareCrest } from '../platform/crest.js';
 import { log } from '../platform/log.js';
+import { crestUrl } from '../platform/voetbal-vlaanderen.js';
 import { $, confirmDialog, el, playerButton, toast } from './dom.js';
 
 const TIME = { hour: '2-digit', minute: '2-digit' };
@@ -74,7 +75,7 @@ export function loadFixture(f) {
   venue = f.venue;
   fixtureId = f.id;
   $('sel-opponent').value = f.opponent;
-  loadedOpponent = { name: f.opponent, id: f.sourceTeams?.them, logo: f.sourceTeams?.themLogo };
+  loadedOpponent = { name: f.opponent, id: f.sourceTeams?.them, logo: crestUrl(f.sourceTeams?.themLogo) };
   refreshOpponentCrest();
 }
 
@@ -89,7 +90,7 @@ export function renderSelection() {
   $('sel-away').setAttribute('aria-pressed', String(venue === 'away'));
   const { team, voetbalVlaanderenTeam, teamCrest } = app.state;
   $('sel-team').textContent = team?.name || (voetbalVlaanderenTeam ? `${voetbalVlaanderenTeam.club} ${voetbalVlaanderenTeam.name}` : '');
-  const sourceLogo = voetbalVlaanderenTeam?.logo ?? null;
+  const sourceLogo = crestUrl(voetbalVlaanderenTeam?.logo);
   if (headerCrest !== teamCrest || headerLogo !== sourceLogo) {
     if (headerCrest !== teamCrest) {
       if (headerUrl) URL.revokeObjectURL(headerUrl);

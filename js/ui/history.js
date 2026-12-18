@@ -1,6 +1,7 @@
 // History tab: finished matches, newest first. Tap to reopen the result card; swipe left to delete.
 import { historyRows } from '../core/history.js';
 import { t } from '../core/i18n.js';
+import { crestUrl } from '../platform/voetbal-vlaanderen.js';
 import { $, el, toast } from './dom.js';
 import { openShare } from './share.js';
 
@@ -28,11 +29,12 @@ export async function renderHistory() {
 
 function row(r) {
   const badges = [t(r.venue === 'away' ? 'common.awayBadge' : 'common.homeBadge'), r.debug ? 'DEBUG' : null].filter(Boolean).join(' · ');
+  const opponentLogo = crestUrl(r.opponentLogo);
   const main = el(
     'button',
     { class: 'btn row-main', type: 'button' },
-    r.opponentLogo ? el('img', {
-      class: 'row-crest', src: r.opponentLogo, alt: '', width: 36, height: 36, referrerPolicy: 'no-referrer',
+    opponentLogo ? el('img', {
+      class: 'row-crest', src: opponentLogo, alt: '', width: 36, height: 36, referrerPolicy: 'no-referrer',
       on: { error: (e) => e.target.remove() },
     }) : null,
     el('span', { class: 'row-text' },

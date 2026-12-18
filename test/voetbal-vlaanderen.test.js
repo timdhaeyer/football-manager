@@ -24,6 +24,7 @@ test('converts Brussels summer and winter kick-offs and rejects DST gaps and ove
 
 const us = { id: '900000001', name: 'Test team' };
 const them = { id: '2', name: ' Visitors ' };
+const crest = 'https://belgianfootball.s3.eu-central-1.amazonaws.com/s3fs-public/rbfa/img/logos/clubs/89883.jpg';
 const match = (id, patch = {}) => ({
   id, homeTeam: us, awayTeam: them, startTime: '2027-01-09T09:30:00',
   state: 'planned', outcome: { status: 'planned' }, ...patch,
@@ -47,9 +48,9 @@ test('uses the official query endpoint, resolves teams without fixtures, and rep
   const fetch = t.mock.method(globalThis, 'fetch', async (_url, request) => {
     const { query } = JSON.parse(request.body);
     if (query.includes('GetTeamCalendar')) return Response.json({ data: { teamCalendar: [] }, errors: [{ message: 'partial' }] });
-    return Response.json({ data: { team: { id: us.id, name: 'U11 A', clubName: 'Test FC', logo: 'https://img.example.test/crest.jpg' } } });
+    return Response.json({ data: { team: { id: us.id, name: 'U11 A', clubName: 'Test FC', logo: crest } } });
   });
-  assert.deepEqual(await resolveTeam(us.id), { id: us.id, name: 'U11 A', club: 'Test FC', logo: 'https://img.example.test/crest.jpg' });
+  assert.deepEqual(await resolveTeam(us.id), { id: us.id, name: 'U11 A', club: 'Test FC', logo: crest });
   await assert.rejects(fetchTeamCalendar(us.id), { key: 'vv.unavailable' });
   for (const { arguments: [url, options] } of fetch.mock.calls) {
     assert.equal(url, 'https://www.voetbalvlaanderen.be/graphql');
@@ -59,22 +60,42 @@ test('uses the official query endpoint, resolves teams without fixtures, and rep
   }
 });
 
-test('keeps only plain https crest links', () => {
-  assert.equal(crestUrl('https://img.example.test/a.jpg'), 'https://img.example.test/a.jpg');
-  for (const value of [null, '', 'http://img.example.test/a.jpg', 'javascript:alert(1)', 'https://u:p@img.example.test/a.jpg', 'not a url']) {
+test('omits crest URLs from untrusted API hosts', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({
+    data: { team: { id: us.id, name: 'U11 A', clubName: 'Test FC', logo: 'https://attacker.example/crest.jpg' } },
+  }));
+  assert.deepEqual(await resolveTeam(us.id), { id: us.id, name: 'U11 A', club: 'Test FC' });
+});
+
+test('keeps only https crest links from the official image host', () => {
+  assert.equal(crestUrl(crest), crest);
+  for (const value of [
+    null, '', 'http://belgianfootball.s3.eu-central-1.amazonaws.com/a.jpg',
+    'https://img.example.test/a.jpg',
+    'https://belgianfootball.s3.eu-central-1.amazonaws.com.evil.example/a.jpg',
+    'https://belgianfootball.s3.eu-central-1.amazonaws.com:444/a.jpg',
+    'https://user@belgianfootball.s3.eu-central-1.amazonaws.com/a.jpg',
+    'https://www.voetbalvlaanderen.be/a.jpg', 'javascript:alert(1)', 'not a url',
+  ]) {
     assert.equal(crestUrl(value), null);
   }
 });
 test('keeps the opponent crest link from the calendar, without downloading it', () => {
-  const rows = [match('m', { awayTeam: { ...them, logo: 'https://img.example.test/rovers.jpg' } }), match('n', { awayTeam: { ...them, logo: 'http://img.example.test/x.jpg' } })];
+  const rows = [
+    match('m', { awayTeam: { ...them, logo: crest } }),
+    match('n', { awayTeam: { ...them, logo: 'http://belgianfootball.s3.eu-central-1.amazonaws.com/x.jpg' } }),
+    match('bad-host', { awayTeam: { ...them, logo: 'https://evil.example/x.jpg' } }),
+  ];
   const [withLogo, insecure] = normalizeCalendar(rows, us.id, Date.parse('2027-01-08T08:30:00Z'));
-  assert.deepEqual(withLogo.sourceTeams, { us: us.id, them: '2', themLogo: 'https://img.example.test/rovers.jpg' });
+  assert.deepEqual(withLogo.sourceTeams, { us: us.id, them: '2', themLogo: crest });
   assert.deepEqual(insecure.sourceTeams, { us: us.id, them: '2' });
+  const [, , badHost] = normalizeCalendar(rows, us.id, Date.parse('2027-01-08T08:30:00Z'));
+  assert.deepEqual(badHost.sourceTeams, { us: us.id, them: '2' });
 });
 
 test('finds the confirmed team\'s own crest on its calendar, home or away', () => {
-  const ours = { ...us, logo: 'https://img.example.test/us.jpg' };
-  assert.equal(teamCalendarCrest([match('a', { awayTeam: { ...them, logo: 'https://img.example.test/them.jpg' } }), match('b', { homeTeam: them, awayTeam: ours })], us.id), 'https://img.example.test/us.jpg');
+  const ours = { ...us, logo: crest };
+  assert.equal(teamCalendarCrest([match('a', { awayTeam: { ...them, logo: 'https://evil.example/them.jpg' } }), match('b', { homeTeam: them, awayTeam: ours })], us.id), crest);
   assert.equal(teamCalendarCrest([match('a')], us.id), null);
   assert.equal(teamCalendarCrest(null, us.id), null);
 });

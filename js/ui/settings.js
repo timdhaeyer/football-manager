@@ -6,7 +6,7 @@ import { sortPlayers } from '../core/squad.js';
 import { log } from '../platform/log.js';
 import { LiveMatchError } from '../platform/store.js';
 import { prepareCrest, teamCrestKey } from '../platform/crest.js';
-import { resolveTeam, VoetbalVlaanderenError } from '../platform/voetbal-vlaanderen.js';
+import { crestUrl, resolveTeam, VoetbalVlaanderenError } from '../platform/voetbal-vlaanderen.js';
 import { VERSION } from '../version.js';
 import { $, confirmDialog, playerLabel, toast, twoStep } from './dom.js';
 
@@ -206,11 +206,12 @@ function renderTeamLookup() {
   $('vv-team').hidden = !team;
   $('vv-team').textContent = team ? t('vv.connected', team) : '';
   const logo = $('vv-team-logo');
-  if (logo.getAttribute('src') !== (team?.logo ?? null)) {
-    if (team?.logo) logo.src = team.logo;
+  const teamLogo = crestUrl(team?.logo);
+  if (logo.getAttribute('src') !== teamLogo) {
+    if (teamLogo) logo.src = teamLogo;
     else logo.removeAttribute('src');
   }
-  logo.hidden = !team?.logo;
+  logo.hidden = !teamLogo;
   logo.onerror = () => { logo.hidden = true; };
   $('vv-team-input').disabled = teamBusy;
   $('vv-lookup').disabled = teamBusy;

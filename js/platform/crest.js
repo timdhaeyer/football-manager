@@ -1,3 +1,5 @@
+import { crestUrl } from './voetbal-vlaanderen.js';
+
 const TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
 export async function decodeCrest(blob) {
@@ -40,20 +42,25 @@ export function teamCrestKey(team, confirmedTeam) {
 export const SOURCE_CREST_CACHE = 'team-crest';
 
 export async function storeSourceCrest(url) {
+  const safeUrl = crestUrl(url);
+  if (url && !safeUrl) return false;
   if (!('caches' in self)) return false;
   await caches.delete(SOURCE_CREST_CACHE);
-  if (!url) return false;
-  const response = await fetch(url, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!safeUrl) return false;
+  const response = await fetch(safeUrl, {
+    mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
+  });
   if (response.type !== 'opaque' && !response.ok) return false;
-  await (await caches.open(SOURCE_CREST_CACHE)).put(url, response);
+  await (await caches.open(SOURCE_CREST_CACHE)).put(safeUrl, response);
   return true;
 }
 
 // Downloads the own crest only when the cache doesn't already hold this exact image.
 export async function ensureSourceCrest(url) {
-  if (!url || !('caches' in self)) return false;
-  if (await caches.match(url, { cacheName: SOURCE_CREST_CACHE })) return true;
-  return storeSourceCrest(url);
+  const safeUrl = crestUrl(url);
+  if (!safeUrl || !('caches' in self)) return false;
+  if (await caches.match(safeUrl, { cacheName: SOURCE_CREST_CACHE })) return true;
+  return storeSourceCrest(safeUrl);
 }
 
 // Opponent crests from imported fixtures, kept for every played match that references them.
@@ -61,12 +68,15 @@ export async function ensureSourceCrest(url) {
 export const OPPONENT_CREST_CACHE = 'opponent-crests';
 
 export async function storeOpponentCrest(url) {
-  if (!url || !('caches' in self)) return false;
+  const safeUrl = crestUrl(url);
+  if (!safeUrl || !('caches' in self)) return false;
   const cache = await caches.open(OPPONENT_CREST_CACHE);
-  if (await cache.match(url)) return true;
-  const response = await fetch(url, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (await cache.match(safeUrl)) return true;
+  const response = await fetch(safeUrl, {
+    mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
+  });
   if (response.type !== 'opaque' && !response.ok) return false;
-  await cache.put(url, response);
+  await cache.put(safeUrl, response);
   return true;
 }
 

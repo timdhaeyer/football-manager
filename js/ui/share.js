@@ -2,6 +2,7 @@
 import { t } from '../core/i18n.js';
 import { matchSummary, summaryModel } from '../core/summary.js';
 import { log } from '../platform/log.js';
+import { crestUrl } from '../platform/voetbal-vlaanderen.js';
 import { $, toast, twoStep } from './dom.js';
 import { canvasToBlob, renderResultCard } from './result-card.js';
 
@@ -81,7 +82,7 @@ function sourceCrestUrls(match) {
   const us = match.crestUrls?.us ?? (source?.us && source.us === confirmed?.id ? confirmed.logo : null);
   const them = match.crestUrls?.them ?? source?.themLogo
     ?? (source?.them ? app.state.fixtures.find((f) => f.sourceTeams?.them === source.them && f.sourceTeams.themLogo)?.sourceTeams.themLogo : null);
-  return { us: us ?? null, them: them ?? null };
+  return { us: crestUrl(us), them: crestUrl(them) };
 }
 
 // Shown over the card on screen only: the image host doesn't allow drawing these into the shared PNG.
