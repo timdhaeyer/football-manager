@@ -13,6 +13,7 @@ const ASSETS = [
   'fonts/outfit-latin-ext.woff2',
   'js/app.js',
   'js/version.js',
+  'js/core/accents.js',
   'js/core/clock.js',
   'js/core/fixture.js',
   'js/core/format.js',

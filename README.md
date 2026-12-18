@@ -23,7 +23,7 @@ server. Everything stays on your phone and it works offline.
 - **Voetbal Vlaanderen** (optional, Belgian clubs): confirm your team to import its fixtures, team name and crests.
 - **Crests**: upload your own team and opponent crests for the result card.
 - **New season**: clear history, fixtures and team details in one step, keeping or clearing the players.
-- English and Dutch; light, dark or system appearance.
+- English and Dutch; light, dark or system appearance with up to three optional team accent colors under **Settings → Team colors**. Preferences stay on the device and can be reset to the neutral defaults.
 - Keeps the screen on during a match and recovers if the app is closed mid-match.
 
 ## Install

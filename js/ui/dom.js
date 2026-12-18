@@ -25,9 +25,10 @@ export function el(tag, props = {}, ...children) {
 }
 
 let toastTimer = null;
-export function toast(text, ms = 2200) {
+export function toast(text, { ms = 2200, highlight = false } = {}) {
   const node = $('toast');
   node.textContent = text;
+  node.classList.toggle('highlight', highlight);
   node.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (node.hidden = true), ms);

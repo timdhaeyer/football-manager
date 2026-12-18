@@ -181,6 +181,26 @@
           </label>
         </section>
 
+        <section class="card" aria-labelledby="team-colors-heading">
+          <h2 id="team-colors-heading" data-i18n="accents.title">Team colors</h2>
+          <p id="team-colors-hint" class="muted" data-i18n="accents.hint">Enable any color to customize the app. Turn it off to use the default color again.</p>
+          <fieldset id="set-accents" class="accent-options" aria-labelledby="team-colors-heading" aria-describedby="team-colors-hint">
+            <div class="accent-option">
+              <label for="set-use-primary"><input id="set-use-primary" type="checkbox"> <span id="set-primary-label" data-i18n="accents.primary">Primary</span></label>
+              <input id="set-color-primary" type="color" aria-labelledby="set-primary-label" disabled>
+            </div>
+            <div class="accent-option">
+              <label for="set-use-highlight"><input id="set-use-highlight" type="checkbox"> <span id="set-highlight-label" data-i18n="accents.highlight">Highlight</span></label>
+              <input id="set-color-highlight" type="color" aria-labelledby="set-highlight-label" disabled>
+            </div>
+            <div class="accent-option">
+              <label for="set-use-detail"><input id="set-use-detail" type="checkbox"> <span id="set-detail-label" data-i18n="accents.detail">Detail</span></label>
+              <input id="set-color-detail" type="color" aria-labelledby="set-detail-label" disabled>
+            </div>
+            <button id="set-accents-reset" class="btn btn-secondary" type="button" data-i18n="accents.reset" disabled>Reset team colors</button>
+          </fieldset>
+        </section>
+
         <section class="card">
           <h2 data-i18n="set.format">Match format</h2>
           <p class="muted" data-i18n="set.formatHint">Applies to the next match.</p>
