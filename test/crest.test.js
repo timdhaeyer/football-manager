@@ -33,7 +33,7 @@ test('does not follow redirects when downloading allowed crest URLs', async (t) 
     }
   });
   const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 200 }));
-  const url = 'https://belgianfootball.s3.eu-central-1.amazonaws.com/s3fs-public/rbfa/img/logos/clubs/89883.jpg';
+  const url = 'https://belgianfootball.s3.eu-central-1.amazonaws.com/s3fs-public/rbfa/img/logos/clubs/example.jpg';
 
   assert.equal(await storeSourceCrest(url), true);
   assert.equal(await storeOpponentCrest(url), true);

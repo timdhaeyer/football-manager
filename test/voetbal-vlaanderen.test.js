@@ -24,7 +24,7 @@ test('converts Brussels summer and winter kick-offs and rejects DST gaps and ove
 
 const us = { id: '900000001', name: 'Test team' };
 const them = { id: '2', name: ' Visitors ' };
-const crest = 'https://belgianfootball.s3.eu-central-1.amazonaws.com/s3fs-public/rbfa/img/logos/clubs/89883.jpg';
+const crest = 'https://belgianfootball.s3.eu-central-1.amazonaws.com/s3fs-public/rbfa/img/logos/clubs/example.jpg';
 const match = (id, patch = {}) => ({
   id, homeTeam: us, awayTeam: them, startTime: '2027-01-09T09:30:00',
   state: 'planned', outcome: { status: 'planned' }, ...patch,
